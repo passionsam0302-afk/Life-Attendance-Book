@@ -1300,14 +1300,21 @@ function liveDateOk(d){if(!LIVE_URL)return true;var l=LV.dates[d.slice(0,7)];ret
 function qs(o){return Object.keys(o).map(function(k){return encodeURIComponent(k)+'='+encodeURIComponent(o[k])}).join('&')}
 function apiGet(o){return fetch(LIVE_URL+'?'+qs(o)).then(function(r){return r.json()})}
 function apiPost(o){return fetch(LIVE_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})}
-function liveQueue(op){op.code=entryCode();LV.q.push(op);saveQ();syncBadge();markPending();liveFlush()}
+/* 모아 보내기(11-29): 출석 체크는 2초 동안 손을 멈추면 그동안 체크한 걸 한 번에 보내요. 다른 저장(메모·명단 등)은 하나씩 바로 */
+var BATCH_WAIT=2000,BATCH_MAX=60;
+function liveQueue(op){op.code=entryCode();LV.q.push(op);saveQ();syncBadge();markPending();
+  clearTimeout(LV.t);if(op.a==='mark')LV.t=setTimeout(liveFlush,BATCH_WAIT);else liveFlush()}
 function liveFlush(){
-  if(LV.busy||!LV.q.length)return;LV.busy=true;var op=LV.q[0];
-  apiPost(op).then(function(res){
+  clearTimeout(LV.t);
+  if(LV.busy||!LV.q.length)return;LV.busy=true;var op=LV.q[0],n=1,body=op;
+  if(op.a==='mark'&&!LV.noBatch){while(n<LV.q.length&&n<BATCH_MAX&&LV.q[n].a==='mark')n++;body={a:'marks',code:entryCode(),ops:LV.q.slice(0,n)}}
+  apiPost(body).then(function(res){
     LV.busy=false;
     if(res&&res.busy){setTimeout(liveFlush,2500);return}
-    LV.err=0;LV.q.shift();saveQ();
+    if(body.a==='marks'&&res&&!res.ok&&/알 수 없는 요청/.test(res.error||'')){LV.noBatch=true;liveFlush();return}   /* 서버가 아직 옛 버전이면 하나씩 */
+    LV.err=0;LV.q.splice(0,n);saveQ();
     if(!res||!res.ok){toast((res&&res.error)||'저장하지 못했어요');if(res&&res.admin)setAdmin(false);liveLoad(viewYm()).then(renderSafe)}
+    else if(res.failed&&res.failed.length){toast(res.failed.filter(function(x,i,a){return a.indexOf(x)===i}).join(', ')+' 님 체크는 저장하지 못했어요');liveLoad(viewYm()).then(renderSafe)}
     else if(/^(add|move|role)$/.test(op.a))liveLoad(viewYm()).then(renderSafe);
     syncBadge();markPending();liveFlush();
   },function(){LV.busy=false;LV.err++;syncBadge();setTimeout(liveFlush,Math.min(30000,2000*LV.err))});
@@ -1356,7 +1363,8 @@ function liveStart(){
   var snap=loadSnap(viewYm());if(snap&&snap.ym===viewYm()){liveApply(snap);clampDates();renderSafe()}
   liveLoad(viewYm()).then(function(d){if(!d)return;clampDates();if(!liveReady())liveEnsure();else renderSafe();if(passed())askMyCell();sayHello()});
   setInterval(function(){if(document.hidden)return;liveFlush();liveLoad(viewYm()).then(function(d){if(d)renderSafe()})},20000);
-  document.addEventListener('visibilitychange',function(){if(!document.hidden){liveFlush();liveLoad(viewYm()).then(function(d){if(d)renderSafe()})}});
+  document.addEventListener('visibilitychange',function(){if(document.hidden){liveFlush();return}   /* 앱을 내리면 기다리지 않고 바로 보내기 */
+    if(!document.hidden){liveFlush();liveLoad(viewYm()).then(function(d){if(d)renderSafe()})}});
   window.addEventListener('online',liveFlush);
   liveFlush();
 }
