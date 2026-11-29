@@ -519,6 +519,43 @@ button{cursor:pointer}
 .igbtn{flex:none;width:42px;height:42px;border-radius:12px;background:var(--surface);color:var(--leaf);display:grid;place-items:center}
 .igbtn svg{width:22px;height:22px}
 .news-empty{background:var(--surface);border-radius:14px;padding:18px 14px}
+/* 크리스마스 (11-29 사용자 요청): 12월 25일 하루(폰 시간 0시~23시 59분)만 html.xmas. 빨강·초록을 과감하게, 아이보리는 줄이고,
+   산타와 예수님이 "Merry Christmas" 현수막을 들고 카드 위로 내다보고, 흐린 눈이 내려요 (누르는 건 막지 않음) */
+.xm-only,.xm-garland,.xm-snow{display:none}
+html.xmas:root,html.xmas:root[data-theme]{--ground:#FBF3E4;--surface:#FFFDF8;--surface-2:#F4E8D6;--line:#EAD7C1;--ink:#1E2A22;--ink-2:#4A564C;--ink-3:#77705F;
+  --leaf:#B8232C;--leaf-ink:#fff;--leaf-soft:#F8E0DD;--sky:#2F6B45;--sky-ink:#fff;--sky-soft:#E0EDE2;--gold:#A57A28;--gold-ink:#fff;--gold-soft:#F5E9CF;
+  --deep:#A9242C;--deep-hi:#BC353D;--deep-lo:#971F27;--deep-ink:#FFF8EE;--deep-2:#F6D3CF;--deep-line:rgba(255,248,238,.2);--deep-fill:rgba(255,248,238,.09);
+  --b-site:#FFF8EE;--b-online:#9FD3AE;--b-main:#EBC877;--b-cell:#FFF8EE;
+  --logo-bg:#B8232C;--logo-line:#9A1C24;--logo-leaf:#8BD9A4;--logo-leaf-2:#D2F3DA;--logo-stem:#FFF8EE}
+html.xmas body::before{content:"";position:fixed;left:0;right:0;top:0;height:6px;z-index:25;background:repeating-linear-gradient(135deg,#B8232C 0 9px,#FFFDF8 9px 15px,#2F6B45 15px 24px,#FFFDF8 24px 30px)}
+html.xmas .xm-only{display:inline}
+html.xmas .xm-garland{display:block;width:100%;height:20px;margin:-4px 0 4px}
+html.xmas .brand h1{color:#B8232C}
+html.xmas .home-h h2,html.xmas .entry-h h2,html.xmas .page-h h2{color:#1F4A33}
+html.xmas .home-h p{color:#B8232C;font-weight:600}
+html.xmas .sec-t h3{color:#B8232C}
+html.xmas .board{--deep:#1F4A33;--deep-hi:#2B5E42;--deep-lo:#1A4029;--deep-2:#C9DBCB;--deep-line:rgba(255,248,238,.18);--b-online:#F08C92;padding-top:20px;box-shadow:none;overflow:hidden}
+html.xmas .board::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:repeating-linear-gradient(135deg,#B8232C 0 8px,#FFFDF8 8px 13px,#B8232C 13px 21px,#FFFDF8 21px 26px)}
+html.xmas .wk .now{color:#F3D58C}
+html.xmas .bdbox{background:#2F6B45;color:#FFF8EE;--ink:#FFF8EE;--ink-2:#E2EEE4;--ink-3:#BFD6C4}
+html.xmas .notices{background:#1F4A33;color:#FFF8EE;--ink:#FFF8EE;--ink-2:#DCEADF;--ink-3:#AFC8B5;--line:rgba(255,248,238,.14);--leaf:#F3D58C;--surface:#1F4A33;--surface-2:#2B5E42}
+html.xmas .chip{background:#E0EDE2;color:#1F4A33}
+html.xmas .chip[aria-pressed="true"]{background:#B8232C;color:#fff}
+html.xmas .ghead{background:#2F6B45;border-radius:12px;padding:8px 10px 8px 12px;margin-bottom:4px;--ink-3:#CFE2D3}
+html.xmas .group:nth-child(odd) .ghead{background:#B8232C;--ink-3:#F6D3CF}
+html.xmas .ghead h3{color:#fff}
+html.xmas .opt.on.cell{background:#1F4A33;color:#fff}
+html.xmas .nav{background:#1F4A33;border-top:0}
+html.xmas .nav button{color:rgba(255,248,238,.7)}
+html.xmas .nav button[aria-current="page"]{color:#fff}
+html.xmas .nav button[aria-current="page"] svg{background:#B8232C;border-radius:10px;padding:2px 10px;box-sizing:content-box}
+.xm-stage{position:relative;padding-top:62px}
+.xm-stage > :not(svg){position:relative;z-index:1}
+.xm-stage svg.xm{position:absolute;left:0;top:6px;width:100%;height:66px;overflow:visible;pointer-events:none}
+.xm-stage svg.xm-back{z-index:0}.xm-stage svg.xm-front{z-index:2}
+html.xmas .xm-snow{display:block;position:fixed;inset:0;pointer-events:none;z-index:15;overflow:hidden}
+.xm-snow i{position:absolute;top:0;border-radius:50%;background:#fff;box-shadow:0 0 3px rgba(150,170,190,.55);animation:xmfall linear infinite}
+@keyframes xmfall{from{transform:translate3d(0,-4vh,0)}to{transform:translate3d(24px,104vh,0)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -526,11 +563,12 @@ button{cursor:pointer}
   <header class="top">
     <div class="brand">
       <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="1" x2="1" y2="0"><stop offset="0" style="stop-color:var(--logo-leaf)"/><stop offset="1" style="stop-color:var(--logo-leaf-2)"/></linearGradient></defs><rect class="lg-bg" x=".5" y=".5" width="39" height="39" rx="11.5"/><path class="lg-st" d="M20 30.5c-.2-3.6.3-7.4-.1-10.8"/><path fill="url(#lgA)" d="M19.8 22.3c-.7-5.7-4.6-8.8-10.9-8.3.4 6 4.4 8.9 10.9 8.3z"/><path fill="url(#lgA)" d="M20 19.6c.4-6.4 4.5-10.2 11.2-9.8-.2 6.6-4.5 10.1-11.2 9.8z"/><path class="lg-soil" d="M13.5 31h13"/></svg>
-      <h1>생명교구<small>출석부</small></h1>
+      <h1>생명교구<small>출석부</small><span class="xm-only" aria-hidden="true" style="margin-left:6px">🎄</span></h1>
     </div>
     <span class="sync" title="다른 사람이 입력한 내용이 몇 초 안에 나타나요"><i></i>실시간</span>
     <button class="iconbtn" id="installBtn" type="button" aria-label="알림 설정과 앱 설치"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 004 0"/></svg></button>
   </header>
+  <svg class="xm-garland" viewBox="0 0 390 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 3Q48 18 97 3T195 3T292 3T390 3" fill="none" stroke="#2F6B45" stroke-width="2.2"/><g id="xm-bulbs"></g></svg>
   <p class="draft">시안 화면이에요. 이름과 기록은 모두 예시예요.</p>
   <main id="main"></main>
 </div>
@@ -557,6 +595,7 @@ button{cursor:pointer}
     </form>
   </div>
 </div>
+<div class="xm-snow" id="xm-snow" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="push" id="push" role="status" aria-live="polite"></div>
 <div class="scrim" id="scrim" hidden></div>
@@ -579,7 +618,7 @@ function addDays(k,n){var d=toD(k);d.setDate(d.getDate()+n);return fromD(d)}
 function dowIdx(k){return toD(k).getDay()}
 function weekStart(k){return addDays(k,-dowIdx(k))}           /* Sunday-first weeks, like the sheet */
 function monthDays(ym){var a=ym.split('-').map(Number),n=new Date(a[0],a[1],0).getDate(),r=[];for(var i=1;i<=n;i++)r.push(key(a[0],a[1],i));return r}
-function meetDays(ym){return monthDays(ym).filter(function(k){var g=dowIdx(k);return g===0||g===5})}
+function meetDays(ym){return monthDays(ym).filter(function(k){return kindOf(k)!=='etc'})}
 function shiftMonth(ym,n){var a=ym.split('-').map(Number);var d=new Date(a[0],a[1]-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)}
 function mLabel(ym){var a=ym.split('-').map(Number);return a[0]+'년 '+a[1]+'월'}
 function md(k){var a=k.split('-').map(Number);return a[1]+'월 '+a[2]+'일'}
@@ -589,8 +628,30 @@ function inYear(k){return k>=Y0&&k<=Y1}
 /* ---------- gatherings ----------
    주일예배: one of 5부 현장 / 5부 온라인 / 대예배, plus 셀모임 yes/no
    금요철야: 현장 or 온라인.  Any other day picked from the calendar: 특별 모임, 현장 or 온라인 */
-function kindOf(k){var g=dowIdx(k);return g===0?'sun':g===5?'fri':'etc'}
+/* 11-29: 주일 형식으로 드리는 특별한 날 (서버 CFG.SPECIAL과 같게). 칸·통계·알림 모두 주일과 똑같고 이름만 달라요 */
+var SPECIAL={'2026-12-25':'성탄예배'};
+function kindOf(k){if(SPECIAL[k])return 'sun';var g=dowIdx(k);return g===0?'sun':g===5?'fri':'etc'}
 var KIND={sun:'주일예배',fri:'금요철야',etc:'특별 모임'};
+function kname(k){return SPECIAL[k]||KIND[kindOf(k)]}
+/* 크리스마스 테마: 폰 시간으로 12월 25일이면 켜고, 1분마다 확인해서 날이 바뀌면 끄거나 켜요. 미리보기는 주소 끝에 ?xmas 를 붙이면 켜져요 */
+var XM_FORCE=(function(){try{return /[?&]xmas(=|&|$)/.test(location.search)}catch(e){return false}})();
+function xmOn(){return XM_FORCE||fromD(new Date()).slice(5)==='12-25'}
+function xmOpen(){return xmOn()?'<div class="xm-stage"><svg class="xm xm-back" viewBox="0 0 340 66" preserveAspectRatio="xMidYMin meet" aria-hidden="true">'+
+  '<g transform="translate(70,-9)"><circle cy="41" r="16" fill="#F5D3B6"/><path d="M-16 42C-17 53-10 62 0 62C10 62 17 53 16 42C12 47 6 49 0 48C-6 49-12 47-16 42Z" fill="#FFFDF8" stroke="#E3DACB" stroke-width=".7"/><path d="M-9 47C-5 43.5-1 45 0 46.5C1 45 5 43.5 9 47C5 50 1 49 0 48C-1 49-5 50-9 47Z" fill="#FFFDF8" stroke="#E3DACB" stroke-width=".6"/><circle cx="-6" cy="39" r="1.9" fill="#2A211C"/><circle cx="6" cy="39" r="1.9" fill="#2A211C"/><circle cx="-10.5" cy="43.5" r="3" fill="#EE9C93" opacity=".55"/><circle cx="10.5" cy="43.5" r="3" fill="#EE9C93" opacity=".55"/><path d="M-19 27C-18 11-6 2 8 3C20 4 28 12 31 22L25 24C21 16 15 13 10 13C15 18 18 22 19 27Z" fill="#C3262F"/><rect x="-21" y="24" width="42" height="8.5" rx="4.25" fill="#FFFDF8" stroke="#E3DACB" stroke-width=".6"/><circle cx="30" cy="24" r="5" fill="#FFFDF8" stroke="#E3DACB" stroke-width=".6"/></g>'+
+  '<g transform="translate(270,-9)"><circle cy="33" r="25" fill="none" stroke="#EBD9A6" stroke-width="2.2" opacity=".9"/><path d="M-17 36C-18 22-10 14 0 14C10 14 18 22 17 36L19 62L-19 62Z" fill="#6A4A30"/><path d="M-24 62C-22 54-15 51-9 50L9 50C15 51 22 54 24 62Z" fill="#FFFDF8" stroke="#E3DACB" stroke-width=".7"/><ellipse cy="36" rx="13" ry="15" fill="#F5D3B6"/><path d="M-13.5 33C-13 21-6 17 0 17C6 17 13 21 13.5 33C11 27 6 23.5 1 22.8L0 20.5L-1 22.8C-6 23.5-11 27-13.5 33Z" fill="#6A4A30"/><path d="M-13 37C-13.5 48-7 55 0 55C7 55 13.5 48 13 37C11.5 42 9 44.5 6 45C4 43.4-4 43.4-6 45C-9 44.5-11.5 42-13 37Z" fill="#4E3320"/><path d="M-6.5 43.6C-3.5 41.6-1 42.4 0 43.3C1 42.4 3.5 41.6 6.5 43.6C3.2 45 1 44.8 0 44.2C-1 44.8-3.2 45-6.5 43.6Z" fill="#4E3320"/><path d="M-2.2 47Q0 48.2 2.2 47" fill="none" stroke="#C98E78" stroke-width="1.1" stroke-linecap="round"/><path d="M-8.5 31.8Q-6 30.2-3 31.4M8.5 31.8Q6 30.2 3 31.4" fill="none" stroke="#4E3320" stroke-width="1.2" stroke-linecap="round"/><circle cx="-5" cy="35.5" r="1.7" fill="#2A211C"/><circle cx="5" cy="35.5" r="1.7" fill="#2A211C"/><circle cx="-8.5" cy="39.5" r="2.4" fill="#EE9C93" opacity=".35"/><circle cx="8.5" cy="39.5" r="2.4" fill="#EE9C93" opacity=".35"/></g></svg>':''}
+function xmClose(){return xmOn()?'<svg class="xm xm-front" viewBox="0 0 340 66" preserveAspectRatio="xMidYMin meet" aria-hidden="true">'+
+  '<path d="M92 40Q166 50 240 40L240 56Q166 66 92 56Z" fill="#FFFDF8" stroke="#C3262F" stroke-width="1.4"/><text x="166" y="54.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#C3262F" font-family="Pretendard,system-ui,sans-serif" letter-spacing=".5">Merry Christmas</text>'+
+  '<g transform="translate(70,0)"><ellipse cx="-21" cy="55" rx="7.5" ry="5.5" fill="#FFFDF8" stroke="#D9CFBD" stroke-width=".8"/><ellipse cx="21" cy="55" rx="7.5" ry="5.5" fill="#FFFDF8" stroke="#D9CFBD" stroke-width=".8"/><path d="M-24 53.5v3M-21 53v3.5M18 53v3.5M21 53.5v3" stroke="#D9CFBD" stroke-width=".8"/></g>'+
+  '<g transform="translate(270,0)"><ellipse cx="-20" cy="55" rx="7" ry="5.5" fill="#F5D3B6" stroke="#E5B693" stroke-width=".8"/><ellipse cx="20" cy="55" rx="7" ry="5.5" fill="#F5D3B6" stroke="#E5B693" stroke-width=".8"/></g></svg></div>':''}
+function xmInit(){
+  var b='',C=['#B8232C','#C9A24A','#2F6B45'];for(var i=0;i<16;i++){var x=12+i*24.4,t=(x%97.5)/97.5,y=6+30*t*(1-t);b+='<line x1="'+x.toFixed(1)+'" y1="'+(y-3).toFixed(1)+'" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#8C7B5E" stroke-width="1"/><circle cx="'+x.toFixed(1)+'" cy="'+(y+3.6).toFixed(1)+'" r="3.8" fill="'+C[i%3]+'"/>'}
+  var g=document.getElementById('xm-bulbs');if(g)g.innerHTML=b;
+  var s='';for(var j=0;j<38;j++){var z=3+Math.random()*4.5;s+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;width:'+z.toFixed(1)+'px;height:'+z.toFixed(1)+'px;opacity:'+(.35+Math.random()*.4).toFixed(2)+';animation-duration:'+(9+Math.random()*9).toFixed(1)+'s;animation-delay:-'+(Math.random()*18).toFixed(1)+'s"></i>'}
+  var sn=document.getElementById('xm-snow');if(sn)sn.innerHTML=s;
+  document.documentElement.classList.toggle('xmas',xmOn());
+  setInterval(function(){var on=xmOn();if(on===document.documentElement.classList.contains('xmas'))return;
+    document.documentElement.classList.toggle('xmas',on);var ae=document.activeElement;if(!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))render()},60000);
+}
 var SVC_LABEL={site:'현장',online:'온라인',main:'대예배'};
 function svcText(kind,v){if(!v)return '';if(kind==='sun')return v==='main'?'대예배':'5부 '+SVC_LABEL[v];return SVC_LABEL[v]}
 
@@ -699,7 +760,7 @@ function boardHTML(){
     if(k==='sun'){bar=seg('k-site',s.site)+seg('k-online',s.online)+seg('k-main',s.main);
       br=row('k-site','5부 현장',s.site)+row('k-online','5부 온라인',s.online)+row('k-main','대예배',s.main)+'<span class="sep"></span>'+row('k-cell','셀모임',s.cell)}
     else{bar=seg('k-site',s.site)+seg('k-online',s.online);br=row('k-site','현장',s.site)+row('k-online','온라인',s.online)}
-    return '<button type="button" class="dcol" data-date="'+d+'" aria-pressed="'+(d===S.date)+'" aria-label="'+md(d)+' '+KIND[k]+' '+s.total+'명"><span class="c-h"><b>'+KIND[k]+'</b><em>'+dotD(d)+' '+DOW[dowIdx(d)]+'</em></span>'+
+    return '<button type="button" class="dcol" data-date="'+d+'" aria-pressed="'+(d===S.date)+'" aria-label="'+md(d)+' '+kname(d)+' '+s.total+'명"><span class="c-h"><b>'+kname(d)+'</b><em>'+dotD(d)+' '+DOW[dowIdx(d)]+'</em></span>'+
       '<span class="c-tot">'+s.total+'<small>명</small></span><span class="c-bar" aria-hidden="true">'+bar+'</span><dl class="c-br">'+br+'</dl>'+(future?'<span class="c-note">아직 기록 전이에요</span>':'')+'</button>'});
   var mark='<svg class="mark" viewBox="0 0 120 140" aria-hidden="true"><path d="M70 140C70 112 66 90 72 64"/><path d="M71 88C58 71 40 66 22 72C34 88 52 93 71 88Z"/><path d="M71 88C56 82 40 77 22 72"/><path d="M72 64C78 42 96 30 118 32C112 54 94 66 72 64Z"/><path d="M72 64C88 52 102 42 118 32"/></svg>';
   return '<section class="board" aria-label="이번 주 출석 종합">'+mark+
@@ -790,18 +851,19 @@ function openInstaEditor(){
 }
 function renderHome(){
   var nm=nextMeeting(),gap=dayDiff(TODAY,nm),kind=kindOf(nm);
-  var head=gap===0?'오늘은 '+KIND[kind]+' 날이에요':KIND[kind]+'까지 '+gap+'일';
+  var head=gap===0?'오늘은 '+kname(nm)+' 날이에요':kname(nm)+'까지 '+gap+'일';
+  if(gap===0&&SPECIAL[nm]==='성탄예배')head='메리 크리스마스! 오늘은 성탄예배 날이에요';
   var bs=weekBirthdays(),list=sortedNotices(),SHOWN=4;
   var shown=S.allNotices?list:list.slice(0,SHOWN);
   var top=
     '<div class="home-h"><div><p>'+md(TODAY)+' '+DOW[dowIdx(TODAY)]+'요일</p><h2>'+head+'</h2></div><button type="button" class="cta" data-gocheck>출석 체크'+ICON.arrow+'</button></div>'+
-    '<div class="hrow">'+dayCardHTML(LIVE_URL?homeDay():lastMeetingOnOrBefore(TODAY))+
+    xmOpen()+'<div class="hrow">'+dayCardHTML(LIVE_URL?homeDay():lastMeetingOnOrBefore(TODAY))+
       '<section class="bdbox" aria-labelledby="sec-bday"><div class="bdbox-in"><div class="bdbox-h"><h3 id="sec-bday">이번 주 생일</h3><span>'+(bs.length?bs.length+'명':'')+'</span></div>'+
       (bs.length?'<ol class="bdmini">'+bs.map(function(x,i){var g=gOf(x.m.group),first=i===0||bs[i-1].m.group!==x.m.group;
         var lab=g.id==='staff'?(x.m.role==='새가족'?'새가족':'총무단'):g.name;
         var firstLab=i===0||(bs[i-1].m.group!==x.m.group)||((bs[i-1].m.role==='새가족')!==(x.m.role==='새가족')&&g.id==='staff');
         return '<li><button type="button" class="bdm" data-person="'+x.m.id+'" aria-label="'+g.name+' '+x.m.name+' 생일 '+md(x.d)+'"><span class="bdcell">'+(firstLab?lab:'')+'</span><span class="bdname">'+x.m.name+'</span><span class="bddate">'+sd(x.d)+'</span></button></li>'}).join('')+'</ol>'
-        :'<p class="bdnone">이번 주에는 생일인 사람이 없어요.</p>')+'</div></section></div>'+
+        :'<p class="bdnone">이번 주에는 생일인 사람이 없어요.</p>')+'</div></section></div>'+xmClose()+
     '<section class="sec" aria-labelledby="sec-notice"><div class="sec-t"><h3 id="sec-notice">주요 일정</h3><button type="button" class="pill-btn" data-newnotice>'+(S.admin?ICON.pen:ICON.lock)+'일정 쓰기</button></div>'+
       '<div class="notices">'+(list.length?shown.map(noticeHTML).join(''):'<p class="empty">아직 등록된 일정이 없어요. 총무단이 일정을 올리면 여기에 보여요.</p>')+
       (list.length>SHOWN?'<button type="button" class="nt-more" data-allnotices>'+(S.allNotices?'접기':'일정 '+(list.length-SHOWN)+'개 더 보기')+'</button>':'')+'</div></section>';
@@ -822,7 +884,7 @@ function dayCardHTML(d){
     br=row('k-site','5부 현장',s.site)+row('k-online','5부 온라인',s.online)+row('k-main','대예배',s.main)+'<span class="sep"></span>'+row('k-cell','셀모임',s.cell)}
   else{bar=seg('k-site',s.site)+seg('k-online',s.online);br=row('k-site','현장',s.site)+row('k-online','온라인',s.online)}
   var a=d.split('-').map(Number);
-  return '<button type="button" class="daycard" data-date="'+d+'" aria-label="'+md(d)+' '+KIND[k]+' '+s.total+'명, 눌러서 출석 기록 보기"><span class="c-h"><b>'+KIND[k]+'</b><em>'+a[1]+'.'+pad(a[2])+' '+DOW[dowIdx(d)]+'</em></span>'+
+  return '<button type="button" class="daycard" data-date="'+d+'" aria-label="'+md(d)+' '+kname(d)+' '+s.total+'명, 눌러서 출석 기록 보기"><span class="c-h"><b>'+kname(d)+'</b><em>'+a[1]+'.'+pad(a[2])+' '+DOW[dowIdx(d)]+'</em></span>'+
     '<span class="c-tot">'+s.total+'<small>명</small></span><span class="c-bar" aria-hidden="true">'+bar+'</span><dl class="c-br">'+br+'</dl></button>';
 }
 function openNoticeEditor(id){
@@ -851,9 +913,9 @@ function setAdmin(on){S.admin=on;try{if(on)localStorage.setItem(ADMIN_KEY,'1');e
 /* ---------- notifications: schedule + preview (real sending happens on the server) ---------- */
 function t2k(t){var h=+t.slice(0,2);return (h<12?'오전 ':'오후 ')+(h%12||12)+':'+t.slice(3)}
 function upcomingAlerts(n){var out=[];
-  for(var i=0;i<28;i++){var d=addDays(TODAY,i),g=dowIdx(d);
-    if(NOTIFY.att&&g===5)out.push({d:d,t:'22:30',what:'출석체크 부탁드립니다~! (금요철야)'});
-    if(NOTIFY.att&&g===0)out.push({d:d,t:'18:00',what:'출석체크 부탁드립니다~! (주일예배)'});
+  for(var i=0;i<28;i++){var d=addDays(TODAY,i),g=kindOf(d);
+    if(NOTIFY.att&&g==='fri')out.push({d:d,t:'22:30',what:'출석체크 부탁드립니다~! (금요철야)'});
+    if(NOTIFY.att&&g==='sun')out.push({d:d,t:'18:00',what:'출석체크 부탁드립니다~! ('+kname(d)+')'});
     if(NOTIFY.notice)NOTICES.forEach(function(x){if(x.date&&x.remind&&addDays(x.date,-1)===d)out.push({d:d,t:'20:00',what:'내일: '+x.title})});}
   out.sort(function(a,b){return (a.d+a.t)<(b.d+b.t)?-1:1});return out.slice(0,n)}
 var pushT=null;
@@ -863,7 +925,7 @@ function showPush(title,body){var p=$('#push');
 document.getElementById('push').addEventListener('click',function(){this.classList.remove('show')});
 function previewPush(k){
   /* 11-25: 서버가 실제로 보내는 문구와 똑같이 */
-  if(k==='att'){var nm=nextMeeting();showPush('생명교구 · '+KIND[kindOf(nm)],'출석체크 부탁드립니다~!');return}
+  if(k==='att'){var nm=nextMeeting();showPush('생명교구 · '+kname(nm),'출석체크 부탁드립니다~!');return}
   var nx=NOTICES.filter(function(x){return x.date&&x.remind&&x.date>=TODAY}).sort(function(a,b){return a.date<b.date?-1:1})[0];
   if(!nx){showPush('생명교구 · 생명소식','생명소식이 업데이트되었어요. 셀톡방에 공유해 주세요 🙌');return}
   showPush('생명교구 · 내일 일정',nx.title);
@@ -890,8 +952,8 @@ function rowHTML(m,kind){
 }
 function renderCheck(){
   var kind=kindOf(S.date);
-  main.innerHTML=boardHTML()+
-    '<div class="entry-h"><h2>'+md(S.date)+' '+KIND[kind]+'</h2><p>'+(S.date>TODAY?'미리 기록':S.date===TODAY?'오늘':'')+'</p></div>'+
+  main.innerHTML=xmOpen()+boardHTML()+xmClose()+
+    '<div class="entry-h"><h2>'+md(S.date)+' '+kname(S.date)+'</h2><p>'+(S.date>TODAY?'미리 기록':S.date===TODAY?'오늘':'')+'</p></div>'+
     '<p style="margin:2px 0 0;font-size:12.5px;color:var(--ink-3)">'+(kind==='sun'?'예배는 셋 중 하나를 고르고, 셀모임은 따로 체크해요. 같은 버튼을 다시 누르면 지워져요.':'현장이나 온라인을 눌러 기록해요. 같은 버튼을 다시 누르면 지워져요.')+'</p>'+
     (LIVE_URL&&!S.admin&&!myCell()?'<div class="ro-note"><span>지금은 보기만 할 수 있어요. 내 셀을 고르면 그 셀을 체크할 수 있어요.</span><button type="button" class="mini" data-mycell-open>내 셀 고르기</button></div>':'')+
     '<div class="search">'+ICON.search+'<input id="q" type="search" placeholder="이름 찾기" value="'+esc(S.q)+'" autocomplete="off" aria-label="이름 찾기"></div>'+
@@ -1013,7 +1075,7 @@ function openPerson(id){
   var ds=monthDays(ym).filter(function(d){return d<=TODAY&&(kindOf(d)!=='etc'||hasRec(d))});
   var rows=ds.map(function(d){var k=kindOf(d),r=rec(d,m.id),p='';
       if(k==='sun'){p+=r.svc?'<span class="pill '+r.svc+'">'+svcText('sun',r.svc)+'</span>':'<span class="pill">예배 없음</span>';p+=r.cell?'<span class="pill cell">셀모임</span>':''}
-      else p=r.svc?'<span class="pill '+r.svc+'">'+KIND[k]+' '+SVC_LABEL[r.svc]+'</span>':'<span class="pill">'+KIND[k]+' 없음</span>';
+      else p=r.svc?'<span class="pill '+r.svc+'">'+kname(d)+' '+SVC_LABEL[r.svc]+'</span>':'<span class="pill">'+kname(d)+' 없음</span>';
       return '<div class="rec-row"><span>'+sd(d)+' '+DOW[dowIdx(d)]+'</span><div class="pills">'+p+'</div></div>'}).join('');
   openSheet('<div class="p-top"><span class="av lg'+(m.role==='새가족'?' new':'')+'">'+m.name.charAt(0)+'</span><div><h2>'+m.name+'</h2><p>'+esc(whoLabel(m))+'</p></div></div>'+
     '<dl class="facts"><div><dt>성별</dt><dd>'+m.gender+'</dd></div><div><dt>기수</dt><dd>'+(m.gen?m.gen+'기':'미정')+'</dd></div><div><dt>생년월일</dt><dd>'+esc(m.birth||'미입력')+'</dd></div></dl>'+
@@ -1055,7 +1117,7 @@ function calHTML(){
   var cells='';['일','월','화','수','목','금','토'].forEach(function(w,i){cells+='<span class="wd'+(i===0?' sun':i===5?' fri':'')+'">'+w+'</span>'});
   for(var b=0;b<first;b++)cells+='<span></span>';
   monthDays(ym).forEach(function(d){var k=kindOf(d),meet=k!=='etc';
-    cells+='<button type="button" class="cal-d'+(meet?' meet':'')+(hasRec(d)?' rec':'')+(d===TODAY?' today':'')+(d===S.date?' sel':'')+'" data-pick="'+d+'" aria-label="'+md(d)+' '+(meet?KIND[k]:DOW[dowIdx(d)]+'요일')+'">'+Number(d.slice(8))+'<i></i></button>'});
+    cells+='<button type="button" class="cal-d'+(meet?' meet':'')+(hasRec(d)?' rec':'')+(d===TODAY?' today':'')+(d===S.date?' sel':'')+'" data-pick="'+d+'" aria-label="'+md(d)+' '+(meet?kname(d):DOW[dowIdx(d)]+'요일')+'">'+Number(d.slice(8))+'<i></i></button>'});
   return '<div class="cal-h"><button type="button" class="mnav" data-calnav="-1" aria-label="이전 달"'+(ym<=Y0.slice(0,7)?' disabled':'')+'>'+ICON.prev+'</button><h2>'+mLabel(ym)+'</h2><button type="button" class="mnav" data-calnav="1" aria-label="다음 달"'+(ym>=Y1.slice(0,7)?' disabled':'')+'>'+ICON.next+'</button></div>'+
     '<div class="cal">'+cells+'</div>'+
     '<div class="cal-legend"><span><em style="background:var(--surface-2)"></em>주일예배, 금요철야</span><span><em style="background:var(--leaf);width:7px;height:7px;border-radius:50%"></em>기록 있음</span><span><em style="box-shadow:inset 0 0 0 1.5px var(--gold)"></em>오늘</span></div>'+
@@ -1383,7 +1445,7 @@ function weekReport(){
   var ws=weekStart(S.date),wa=ws.split('-').map(Number),ORD=['첫째','둘째','셋째','넷째','다섯째'];
   var out=['[생명교구] '+wa[1]+'월 '+ORD[Math.ceil(wa[2]/7)-1]+' 주 출석'];
   weekDays().filter(function(d){return kindOf(d)!=='etc'&&(d<=TODAY||hasRec(d))}).forEach(function(d){var s=sumDay(d),k=kindOf(d);
-    if(k==='sun'){out.push('','▪ '+sd(d)+' 주일예배 '+s.total+'명','  5부 현장 '+s.site+' · 5부 온라인 '+s.online+' · 대예배 '+s.main,'  셀모임 '+s.cell+'명');
+    if(k==='sun'){out.push('','▪ '+sd(d)+' '+kname(d)+' '+s.total+'명','  5부 현장 '+s.site+' · 5부 온라인 '+s.online+' · 대예배 '+s.main,'  셀모임 '+s.cell+'명');
       out.push('  셀별 예배: '+GROUPS.map(function(g){return (g.id==='staff'?'총무단':g.name)+' '+sumDay(d,g.id).total}).join(' · '))}
     else out.push('','▪ '+sd(d)+' 금요철야 '+s.total+'명','  현장 '+s.site+' · 온라인 '+s.online)});
   if(out.length===1)out.push('','아직 기록된 모임이 없어요.');
@@ -1398,6 +1460,7 @@ var PASS_KEY='saengmyeong-pass';
 function entryCode(){try{return localStorage.getItem(PASS_KEY)||''}catch(e){return ''}}
 function passed(){return !!entryCode()}
 var gate=$('#gate'),liveStarted=false;
+try{xmInit()}catch(e){}
 function startApp(){if(!LIVE_URL){render();return}if(liveStarted)return;liveStarted=true;liveStart()}
 if(!passed()){gate.hidden=false;setTimeout(function(){var i=$('#gate-code');i&&i.focus()},80)}
 $('#gateform').addEventListener('submit',function(e){
