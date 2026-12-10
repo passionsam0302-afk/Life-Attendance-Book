@@ -519,6 +519,13 @@ button{cursor:pointer}
 .igbtn{flex:none;width:42px;height:42px;border-radius:12px;background:var(--surface);color:var(--leaf);display:grid;place-items:center}
 .igbtn svg{width:22px;height:22px}
 .news-empty{background:var(--surface);border-radius:14px;padding:18px 14px}
+/* 메인 첫 줄 높이 고정 (12-11 사용자 요청: 너비는 그대로, 높이만 조금 늘려 고정). 생일 칸은 --bdp(줄 간격)·--bds(글씨 배율)를 fitBirthdays가 맞춰요 */
+.hrow{height:214px}
+.daycard{overflow:hidden}
+.bdm{padding:var(--bdp,6px) 0}
+.bdm .bdcell{font-size:calc(11.5px * var(--bds,1))}
+.bdm .bdname{font-size:calc(14px * var(--bds,1))}
+.bdm .bddate{font-size:calc(12px * var(--bds,1))}
 /* 크리스마스 (11-29 사용자 요청): 12월 24~25일 이틀(폰 시간 24일 0시~25일 23시 59분)만 html.xmas. 빨강·초록을 과감하게, 아이보리는 줄이고,
    산타와 예수님이 "Merry Christmas" 현수막을 들고 카드 위로 내다보고, 흐린 눈이 내려요 (누르는 건 막지 않음) */
 .xm-only,.xm-garland,.xm-snow{display:none}
@@ -872,8 +879,16 @@ function renderHome(){
   else{main.innerHTML='<div id="home-top">'+top+'</div><section class="sec" id="home-news" aria-labelledby="sec-news" data-k="'+esc(newsKey())+'">'+newsHTML()+'</section>';loadInstaEmbed()}
   /* fade the bottom of the birthday list while more names are hidden below */
   var bi=main.querySelector('.bdbox-in');
-  if(bi){var upd=function(){bi.classList.toggle('more',bi.scrollTop+bi.clientHeight<bi.scrollHeight-4)};upd();bi.addEventListener('scroll',upd,{passive:true})}
+  if(bi){fitBirthdays();var upd=function(){bi.classList.toggle('more',bi.scrollTop+bi.clientHeight<bi.scrollHeight-4)};upd();bi.addEventListener('scroll',upd,{passive:true})}
 }
+/* 12-11: 메인 첫 줄은 높이를 고정하고(금요 카드여도 같은 높이), 생일자가 많으면 줄 간격 → 글씨 순서로 줄여서 칸 안에 다 들어가게.
+   그래도 넘치면(9명쯤 넘게) 지금처럼 칸 안에서 밀어서 보기 */
+function fitBirthdays(){var box=main.querySelector('.bdbox'),bi=box&&box.querySelector('.bdbox-in');if(!bi)return;
+  var p=6,s=1;function set(){box.style.setProperty('--bdp',p+'px');box.style.setProperty('--bds',String(s))}
+  set();while(bi.scrollHeight>bi.clientHeight+1&&p>1){p--;set()}
+  while(bi.scrollHeight>bi.clientHeight+1&&s>0.85){s=Math.round((s-0.03)*100)/100;set()}}
+window.addEventListener('resize',function(){if(S.tab==='home')fitBirthdays()});
+try{document.fonts&&document.fonts.ready.then(function(){if(S.tab==='home')fitBirthdays()})}catch(e){}
 /* the most recent gathering, as one card (same numbers as the 출석 tab board) */
 function dayCardHTML(d){
   var k=kindOf(d),s=sumDay(d),N=M.length;
