@@ -526,6 +526,9 @@ button{cursor:pointer}
 .daycard{min-height:198px;box-sizing:border-box}
 .bdbox{min-height:198px}
 .bdm.today .bdname{font-weight:600;color:var(--leaf)}
+.bdm.jesus .bdname,.bdm.jesus .bdcell{color:#B8232C;font-weight:600}
+html.xmas .bdm.today .bdname,html.xmas .bdm.today .bddate{color:#fff}
+html.xmas .bdm.jesus .bdname,html.xmas .bdm.jesus .bdcell,html.xmas .bdm.jesus .bddate{color:#F3D58C}
 .bdm.today .bddate{color:var(--leaf);font-weight:600}
 .bdbox-h h3{white-space:nowrap}
 .bd-more{border:0;border-radius:999px;background:var(--leaf-soft);color:var(--leaf);font-size:12px;font-weight:600;padding:3px 9px;white-space:nowrap}
@@ -821,6 +824,8 @@ function weekBirthdays(){var ws=weekStart(TODAY),out=[];
   for(var i=0;i<7;i++){var d=addDays(ws,i),mmdd=d.slice(5);M.forEach(function(m){if(parseBirth(m.birth)===mmdd)out.push({m:m,d:d})})}
   var gi=function(id){for(var k=0;k<GROUPS.length;k++)if(GROUPS[k].id===id)return k;return 99};
   out.sort(function(a,b){var ta=a.d===TODAY?0:1,tb=b.d===TODAY?0:1;return ta-tb||gi(a.m.group)-gi(b.m.group)||(a.d<b.d?-1:a.d>b.d?1:0)});   /* 오늘 생일자 먼저 (12-11) */
+  /* 12-11 사용자 요청: 크리스마스(12/25)가 있는 주에는 맨 위에 "예수님 12/25" (명단 사람이 아니라 누를 수 없음) */
+  for(var j=0;j<7;j++){var xd=addDays(ws,j);if(xd.slice(5)==='12-25'){out.unshift({m:{id:'',name:'예수님',group:'jesus',role:''},d:xd,jesus:true});break}}
   return out}
 function noticeHTML(n){
   var open=S.openNotice===n.id,up=!!(n.date&&n.date>=TODAY),past=!!(n.date&&n.date<TODAY),a=n.date?n.date.split('-').map(Number):null;
@@ -872,7 +877,9 @@ function renderHome(){
     '<div class="home-h"><div><p>'+md(TODAY)+' '+DOW[dowIdx(TODAY)]+'요일</p><h2>'+head+'</h2></div><button type="button" class="cta" data-gocheck>출석 체크'+ICON.arrow+'</button></div>'+
     xmOpen()+'<div class="hrow">'+dayCardHTML(LIVE_URL?homeDay():lastMeetingOnOrBefore(TODAY))+
       '<section class="bdbox" aria-labelledby="sec-bday"><div class="bdbox-in"><div class="bdbox-h"><h3 id="sec-bday">이번 주 생일</h3><span>'+(bs.length?bs.length+'명':'')+'</span></div>'+
-      (bs.length?'<ol class="bdmini">'+bs.map(function(x,i){var g=gOf(x.m.group),first=i===0||bs[i-1].m.group!==x.m.group;
+      (bs.length?'<ol class="bdmini">'+bs.map(function(x,i){
+        if(x.jesus){var tj=x.d===TODAY;return '<li><div class="bdm jesus'+(tj?' today':'')+'" aria-label="예수님 생일 '+(tj?'오늘':'12월 25일')+'"><span class="bdcell">성탄</span><span class="bdname">예수님</span><span class="bddate">'+(tj?'오늘':sd(x.d))+'</span></div></li>'}
+        var g=gOf(x.m.group),first=i===0||bs[i-1].m.group!==x.m.group;
         var lab=g.id==='staff'?(x.m.role==='새가족'?'새가족':'총무단'):g.name;
         var firstLab=i===0||(bs[i-1].m.group!==x.m.group)||((bs[i-1].m.role==='새가족')!==(x.m.role==='새가족')&&g.id==='staff');
         var td=x.d===TODAY;
