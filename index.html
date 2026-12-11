@@ -520,11 +520,17 @@ button{cursor:pointer}
 .igbtn svg{width:22px;height:22px}
 .news-empty{background:var(--surface);border-radius:14px;padding:18px 14px}
 /* 생일 칸 (12-11 사용자 요청): 높이는 원래대로 옆 카드에 맞추고, 오늘 생일자는 맨 위에 표시, 잘린 사람이 있으면 "+N명 더 보기" → 누르면 칸이 늘어나 전부 */
+/* 12-11: 메인 첫 줄 두 칸 모두 생일 4명이 들어가는 높이(198px, 주일 카드 높이)로 고정. 금요 카드여도 같은 높이.
+   생일 5명부터 "+N명 더 보기", 누르면 생일 칸만 늘어나고 왼쪽 출석 카드는 그대로 (폰 글씨를 아주 크게 한 경우에만 카드가 더 커질 수 있음) */
+.hrow{align-items:start}
+.daycard{min-height:198px;box-sizing:border-box}
+.bdbox{min-height:198px}
 .bdm.today .bdname{font-weight:600;color:var(--leaf)}
 .bdm.today .bddate{color:var(--leaf);font-weight:600}
-.bd-more{position:absolute;left:8px;right:8px;bottom:6px;z-index:2;border:0;border-radius:999px;background:var(--leaf-soft);color:var(--leaf);font-size:12.5px;font-weight:600;padding:6px 0}
+.bdbox-h h3{white-space:nowrap}
+.bd-more{border:0;border-radius:999px;background:var(--leaf-soft);color:var(--leaf);font-size:12px;font-weight:600;padding:3px 9px;white-space:nowrap}
 .bdbox.open{min-height:0}
-.bdbox.open .bdbox-in{position:static;overflow:visible;padding-bottom:42px}
+.bdbox.open .bdbox-in{position:static;overflow:visible}
 .bdbox.open .bdbox-in.more{-webkit-mask-image:none;mask-image:none}
 /* 크리스마스 (11-29 사용자 요청): 12월 24~25일 이틀(폰 시간 24일 0시~25일 23시 59분)만 html.xmas. 빨강·초록을 과감하게, 아이보리는 줄이고,
    산타와 예수님이 "Merry Christmas" 현수막을 들고 카드 위로 내다보고, 흐린 눈이 내려요 (누르는 건 막지 않음) */
@@ -883,14 +889,15 @@ function renderHome(){
   if(bi){var upd=function(){bi.classList.toggle('more',bi.scrollTop+bi.clientHeight<bi.scrollHeight-4)};upd();bi.addEventListener('scroll',upd,{passive:true});bdMore()}
 }
 /* 12-11: 생일 칸에서 잘린 사람이 있으면 "+N명 더 보기" 버튼. 누르면 칸이 늘어나 전부 보이고 "접기"로 돌아와요 (다시 그려도 S.bdOpen 유지) */
-function bdMore(){var box=main.querySelector('.bdbox'),bi=box&&box.querySelector('.bdbox-in');if(!bi)return;
-  var old=box.querySelector('.bd-more');if(old)old.remove();
+function bdMore(){var box=main.querySelector('.bdbox'),bi=box&&box.querySelector('.bdbox-in'),h=box&&box.querySelector('.bdbox-h span');if(!bi||!h)return;
+  var rows=bi.querySelectorAll('.bdm');
   box.classList.toggle('open',!!S.bdOpen);
-  var rows=bi.querySelectorAll('.bdm'),cnt=function(lim){var n=0;Array.prototype.forEach.call(rows,function(r){if(r.getBoundingClientRect().bottom>lim)n++});return n};
-  if(!S.bdOpen&&!cnt(bi.getBoundingClientRect().bottom-2))return;
-  box.insertAdjacentHTML('beforeend','<button type="button" class="bd-more" data-bdmore>접기</button>');
-  if(S.bdOpen)return;
-  var btn=box.querySelector('.bd-more');btn.textContent='+'+cnt(btn.getBoundingClientRect().top)+'명 더 보기'}   /* 버튼에 가린 줄까지 셈 */
+  var lim=bi.getBoundingClientRect().bottom-2,hid=0;
+  if(!S.bdOpen)Array.prototype.forEach.call(rows,function(r){if(r.getBoundingClientRect().bottom>lim)hid++});
+  /* 버튼은 칸 오른쪽 위("N명" 자리)에 둬서 이름을 가리지 않아요 */
+  if(S.bdOpen)h.innerHTML='<button type="button" class="bd-more" data-bdmore>접기 ▴</button>';
+  else if(hid)h.innerHTML='<button type="button" class="bd-more" data-bdmore aria-label="'+hid+'명 더 보기">+'+hid+'명 ▾</button>';
+  else h.textContent=rows.length?rows.length+'명':''}
 main.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-bdmore]');if(!t)return;S.bdOpen=!S.bdOpen;bdMore()});
 window.addEventListener('resize',function(){if(S.tab==='home')bdMore()});
 try{document.fonts&&document.fonts.ready.then(function(){if(S.tab==='home')bdMore()})}catch(e){}
