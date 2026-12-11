@@ -519,13 +519,13 @@ button{cursor:pointer}
 .igbtn{flex:none;width:42px;height:42px;border-radius:12px;background:var(--surface);color:var(--leaf);display:grid;place-items:center}
 .igbtn svg{width:22px;height:22px}
 .news-empty{background:var(--surface);border-radius:14px;padding:18px 14px}
-/* 메인 첫 줄 높이 고정 (12-11 사용자 요청: 너비는 그대로, 높이만 조금 늘려 고정). 생일 칸은 --bdp(줄 간격)·--bds(글씨 배율)를 fitBirthdays가 맞춰요 */
-.hrow{height:214px}
-.daycard{overflow:hidden}
-.bdm{padding:var(--bdp,6px) 0}
-.bdm .bdcell{font-size:calc(11.5px * var(--bds,1))}
-.bdm .bdname{font-size:calc(14px * var(--bds,1))}
-.bdm .bddate{font-size:calc(12px * var(--bds,1))}
+/* 생일 칸 (12-11 사용자 요청): 높이는 원래대로 옆 카드에 맞추고, 오늘 생일자는 맨 위에 표시, 잘린 사람이 있으면 "+N명 더 보기" → 누르면 칸이 늘어나 전부 */
+.bdm.today .bdname{font-weight:600;color:var(--leaf)}
+.bdm.today .bddate{color:var(--leaf);font-weight:600}
+.bd-more{position:absolute;left:8px;right:8px;bottom:6px;z-index:2;border:0;border-radius:999px;background:var(--leaf-soft);color:var(--leaf);font-size:12.5px;font-weight:600;padding:6px 0}
+.bdbox.open{min-height:0}
+.bdbox.open .bdbox-in{position:static;overflow:visible;padding-bottom:42px}
+.bdbox.open .bdbox-in.more{-webkit-mask-image:none;mask-image:none}
 /* 크리스마스 (11-29 사용자 요청): 12월 24~25일 이틀(폰 시간 24일 0시~25일 23시 59분)만 html.xmas. 빨강·초록을 과감하게, 아이보리는 줄이고,
    산타와 예수님이 "Merry Christmas" 현수막을 들고 카드 위로 내다보고, 흐린 눈이 내려요 (누르는 건 막지 않음) */
 .xm-only,.xm-garland,.xm-snow{display:none}
@@ -814,7 +814,7 @@ function parseBirth(s){var p=String(s||'').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2}
 function weekBirthdays(){var ws=weekStart(TODAY),out=[];
   for(var i=0;i<7;i++){var d=addDays(ws,i),mmdd=d.slice(5);M.forEach(function(m){if(parseBirth(m.birth)===mmdd)out.push({m:m,d:d})})}
   var gi=function(id){for(var k=0;k<GROUPS.length;k++)if(GROUPS[k].id===id)return k;return 99};
-  out.sort(function(a,b){return gi(a.m.group)-gi(b.m.group)||(a.d<b.d?-1:a.d>b.d?1:0)});
+  out.sort(function(a,b){var ta=a.d===TODAY?0:1,tb=b.d===TODAY?0:1;return ta-tb||gi(a.m.group)-gi(b.m.group)||(a.d<b.d?-1:a.d>b.d?1:0)});   /* 오늘 생일자 먼저 (12-11) */
   return out}
 function noticeHTML(n){
   var open=S.openNotice===n.id,up=!!(n.date&&n.date>=TODAY),past=!!(n.date&&n.date<TODAY),a=n.date?n.date.split('-').map(Number):null;
@@ -869,7 +869,8 @@ function renderHome(){
       (bs.length?'<ol class="bdmini">'+bs.map(function(x,i){var g=gOf(x.m.group),first=i===0||bs[i-1].m.group!==x.m.group;
         var lab=g.id==='staff'?(x.m.role==='새가족'?'새가족':'총무단'):g.name;
         var firstLab=i===0||(bs[i-1].m.group!==x.m.group)||((bs[i-1].m.role==='새가족')!==(x.m.role==='새가족')&&g.id==='staff');
-        return '<li><button type="button" class="bdm" data-person="'+x.m.id+'" aria-label="'+g.name+' '+x.m.name+' 생일 '+md(x.d)+'"><span class="bdcell">'+(firstLab?lab:'')+'</span><span class="bdname">'+x.m.name+'</span><span class="bddate">'+sd(x.d)+'</span></button></li>'}).join('')+'</ol>'
+        var td=x.d===TODAY;
+        return '<li><button type="button" class="bdm'+(td?' today':'')+'" data-person="'+x.m.id+'" aria-label="'+g.name+' '+x.m.name+' 생일 '+(td?'오늘':md(x.d))+'"><span class="bdcell">'+(firstLab?lab:'')+'</span><span class="bdname">'+x.m.name+'</span><span class="bddate">'+(td?'오늘':sd(x.d))+'</span></button></li>'}).join('')+'</ol>'
         :'<p class="bdnone">이번 주에는 생일인 사람이 없어요.</p>')+'</div></section></div>'+xmClose()+
     '<section class="sec" aria-labelledby="sec-notice"><div class="sec-t"><h3 id="sec-notice">주요 일정</h3><button type="button" class="pill-btn" data-newnotice>'+(S.admin?ICON.pen:ICON.lock)+'일정 쓰기</button></div>'+
       '<div class="notices">'+(list.length?shown.map(noticeHTML).join(''):'<p class="empty">아직 등록된 일정이 없어요. 총무단이 일정을 올리면 여기에 보여요.</p>')+
@@ -879,16 +880,20 @@ function renderHome(){
   else{main.innerHTML='<div id="home-top">'+top+'</div><section class="sec" id="home-news" aria-labelledby="sec-news" data-k="'+esc(newsKey())+'">'+newsHTML()+'</section>';loadInstaEmbed()}
   /* fade the bottom of the birthday list while more names are hidden below */
   var bi=main.querySelector('.bdbox-in');
-  if(bi){fitBirthdays();var upd=function(){bi.classList.toggle('more',bi.scrollTop+bi.clientHeight<bi.scrollHeight-4)};upd();bi.addEventListener('scroll',upd,{passive:true})}
+  if(bi){var upd=function(){bi.classList.toggle('more',bi.scrollTop+bi.clientHeight<bi.scrollHeight-4)};upd();bi.addEventListener('scroll',upd,{passive:true});bdMore()}
 }
-/* 12-11: 메인 첫 줄은 높이를 고정하고(금요 카드여도 같은 높이), 생일자가 많으면 줄 간격 → 글씨 순서로 줄여서 칸 안에 다 들어가게.
-   그래도 넘치면(9명쯤 넘게) 지금처럼 칸 안에서 밀어서 보기 */
-function fitBirthdays(){var box=main.querySelector('.bdbox'),bi=box&&box.querySelector('.bdbox-in');if(!bi)return;
-  var p=6,s=1;function set(){box.style.setProperty('--bdp',p+'px');box.style.setProperty('--bds',String(s))}
-  set();while(bi.scrollHeight>bi.clientHeight+1&&p>1){p--;set()}
-  while(bi.scrollHeight>bi.clientHeight+1&&s>0.85){s=Math.round((s-0.03)*100)/100;set()}}
-window.addEventListener('resize',function(){if(S.tab==='home')fitBirthdays()});
-try{document.fonts&&document.fonts.ready.then(function(){if(S.tab==='home')fitBirthdays()})}catch(e){}
+/* 12-11: 생일 칸에서 잘린 사람이 있으면 "+N명 더 보기" 버튼. 누르면 칸이 늘어나 전부 보이고 "접기"로 돌아와요 (다시 그려도 S.bdOpen 유지) */
+function bdMore(){var box=main.querySelector('.bdbox'),bi=box&&box.querySelector('.bdbox-in');if(!bi)return;
+  var old=box.querySelector('.bd-more');if(old)old.remove();
+  box.classList.toggle('open',!!S.bdOpen);
+  var rows=bi.querySelectorAll('.bdm'),cnt=function(lim){var n=0;Array.prototype.forEach.call(rows,function(r){if(r.getBoundingClientRect().bottom>lim)n++});return n};
+  if(!S.bdOpen&&!cnt(bi.getBoundingClientRect().bottom-2))return;
+  box.insertAdjacentHTML('beforeend','<button type="button" class="bd-more" data-bdmore>접기</button>');
+  if(S.bdOpen)return;
+  var btn=box.querySelector('.bd-more');btn.textContent='+'+cnt(btn.getBoundingClientRect().top)+'명 더 보기'}   /* 버튼에 가린 줄까지 셈 */
+main.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-bdmore]');if(!t)return;S.bdOpen=!S.bdOpen;bdMore()});
+window.addEventListener('resize',function(){if(S.tab==='home')bdMore()});
+try{document.fonts&&document.fonts.ready.then(function(){if(S.tab==='home')bdMore()})}catch(e){}
 /* the most recent gathering, as one card (same numbers as the 출석 tab board) */
 function dayCardHTML(d){
   var k=kindOf(d),s=sumDay(d),N=M.length;
