@@ -545,6 +545,8 @@ html.xmas:root,html.xmas:root[data-theme]{--ground:#FBF3E4;--surface:#FFFDF8;--s
   --logo-bg:#B8232C;--logo-line:#9A1C24;--logo-leaf:#8BD9A4;--logo-leaf-2:#D2F3DA;--logo-stem:#FFF8EE}
 html.xmas body::before{content:"";position:fixed;left:0;right:0;top:0;height:6px;z-index:25;background:repeating-linear-gradient(135deg,#B8232C 0 9px,#FFFDF8 9px 15px,#2F6B45 15px 24px,#FFFDF8 24px 30px)}
 html.xmas .xm-only{display:inline}
+/* 12-20: 입장 코드 화면이 테마에서 밝은 글씨·밝은 바탕이 돼서 안 보였음 → 테마 동안은 짙은 초록 바탕 */
+html.xmas .gate{background:#1F4A33;--deep:#1F4A33;--deep-ink:#FFF8EE;--deep-2:#C9DBCB;--deep-fill:rgba(255,248,238,.12);--b-site:#F3D58C;--b-main:#F3D58C}
 html.xmas .xm-garland{display:block;width:100%;height:20px;margin:-4px 0 4px}
 html.xmas .brand h1{color:#B8232C}
 html.xmas .home-h h2,html.xmas .entry-h h2,html.xmas .page-h h2{color:#1F4A33}
