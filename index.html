@@ -507,6 +507,10 @@ button{cursor:pointer}
 .push-prev b{font-size:13px;color:var(--ink)}
 .push-prev span{white-space:pre-wrap;word-break:break-word}
 .btn.primary.danger{background:var(--danger);color:#fff}
+.rm-wrap{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);text-align:center}
+.rm-btn{color:var(--danger)!important;font-size:13px}
+.rm-btn.armed{font-weight:600;text-decoration:underline}
+.rm-msg{margin:6px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink-3)}
 /* 생명소식 (인스타, 11-25). 카드는 화면 폭 가득 (270px로 줄여 봤다가 사용자 요청으로 원래대로) */
 .news-card .instagram-media{background:#fff!important;border:0!important;border-radius:14px!important;margin:0!important;max-width:100%!important;min-width:0!important;width:100%!important;box-shadow:none!important;padding:0!important}
 .news-card iframe{border-radius:14px!important;max-width:100%!important;min-width:0!important}
@@ -1125,7 +1129,9 @@ function openPerson(id){
     '<datalist id="role-list">'+ROLES.concat(['선임총무','서기','새가족총무','새가족부총무','회계']).map(function(r){return '<option value="'+r+'">'}).join('')+'</datalist></div>'+
     '<div class="field"><label for="note-'+m.id+'">기도제목, 메모</label><textarea id="note-'+m.id+'" placeholder="'+(ed?'함께 기도할 내용이나 메모를 적어주세요':'')+'"'+(ed?'':' readonly')+'>'+esc(m.note)+'</textarea></div>'+
     '<h3>'+Number(ym.slice(5))+'월 기록, '+monthCount(m,ym)+'회</h3><div class="rec">'+(rows||'<p>이 달에는 아직 기록이 없어요.</p>')+'</div>'+
-    '<div class="actions"><button type="button" class="btn'+(ed?'':' primary')+'" data-close>닫기</button>'+(ed?'<button type="button" class="btn primary" data-save="'+m.id+'">저장</button>':'')+'</div>');
+    '<div class="actions"><button type="button" class="btn'+(ed?'':' primary')+'" data-close>닫기</button>'+(ed?'<button type="button" class="btn primary" data-save="'+m.id+'">저장</button>':'')+'</div>'+
+    /* 12-23 사람 빼기: 총무단만, 두 번 눌러야 빠져요. 총무단(새가족 말고)은 명단 시트에서 직접 */
+    (S.admin&&!(m.group==='staff'&&m.section!=='새가족'&&m.role!=='새가족')?'<div class="rm-wrap"><button type="button" class="linkbtn rm-btn" data-remove="'+m.id+'">명단에서 빼기</button><p class="rm-msg" id="rm-msg"></p></div>':''));
 }
 /* 새 사람 추가의 역할 칸 (11-25): 셀이면 셀리더·부셀리더·봉사자(비우면 셀원), "총무단, 새가족"이면 새가족으로 고정
    (앱에서 추가한 사람은 명단의 새가족 시트로 들어가요. 총무단은 명단 시트에서 직접) */
@@ -1264,6 +1270,13 @@ sheet.addEventListener('click',function(e){
     syncLeaders();closeSheet();
     toast(moved?m.name+' 님을 '+withRo(gOf(ng).name)+' 옮겼어요':changedRole?m.name+' 님 역할을 '+(nr?withRo(nr)+' 바꿨어요':'셀원으로 바꿨어요'):m.name+' 님 정보를 저장했어요');
     if(moved||changedRole)render();return}
+  if(t.hasAttribute('data-remove')){var rid=t.getAttribute('data-remove'),rm=byId(rid);if(!rm||!S.admin)return;
+    if(!t.getAttribute('data-arm')){t.setAttribute('data-arm','1');t.textContent='한 번 더 누르면 빠져요';t.classList.add('armed');
+      $('#rm-msg').textContent=rm.name+' 님을 29대 명단과 이번 달·다음 달 출석부에서 지워요. 이번 달 출석 기록도 같이 지워지고, 지난달 기록은 남아요. 되돌리려면 명단에 다시 넣어야 해요.';return}
+    if(LIVE_URL)liveQueue({a:'remove',name:rm.name,admin:adminCode()});
+    var ri=M.indexOf(rm);if(ri>=0)M.splice(ri,1);
+    Object.keys(A).forEach(function(d){if(A[d]&&A[d][rm.name])delete A[d][rm.name]});
+    syncLeaders();closeSheet();render();toast(rm.name+' 님을 명단에서 뺐어요');return}
   if(t.hasAttribute('data-calnav')){S.calMonth=shiftMonth(S.calMonth,Number(t.getAttribute('data-calnav')));sheet.innerHTML='<div class="grab"></div>'+calHTML();return}
   if(t.hasAttribute('data-pick')){S.date=t.getAttribute('data-pick');closeSheet();go('check');return}
 });
@@ -1413,7 +1426,7 @@ function liveFlush(){
     LV.err=0;LV.q.splice(0,n);saveQ();
     if(!res||!res.ok){toast((res&&res.error)||'저장하지 못했어요');if(res&&res.admin)setAdmin(false);liveLoad(viewYm()).then(renderSafe)}
     else if(res.failed&&res.failed.length){toast(res.failed.filter(function(x,i,a){return a.indexOf(x)===i}).join(', ')+' 님 체크는 저장하지 못했어요');liveLoad(viewYm()).then(renderSafe)}
-    else if(/^(add|move|role)$/.test(op.a))liveLoad(viewYm()).then(renderSafe);
+    else if(/^(add|move|role|remove)$/.test(op.a))liveLoad(viewYm()).then(renderSafe);
     syncBadge();markPending();liveFlush();
   },function(){LV.busy=false;LV.err++;syncBadge();setTimeout(liveFlush,Math.min(30000,2000*LV.err))});
 }
