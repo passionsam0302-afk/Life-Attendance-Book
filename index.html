@@ -744,7 +744,7 @@ function lastMeetingOnOrBefore(k){var d=k;for(var i=0;i<8;i++){if(kindOf(d)!=='e
 function focusMeeting(){var g=dowIdx(TODAY),h=new Date().getHours(),yd=addDays(TODAY,-1);
   if(h<5&&FRI_SPECIAL[yd])return yd;   /* 송구영신처럼 자정을 넘기는 예배: 새벽 5시 전에는 어제 모임 */
   if(FRI_SPECIAL[TODAY])return TODAY;
-  if(g>=3&&g<=5||(g===6&&h<12))return addDays(weekStart(TODAY),5);
+  if(g>=3&&g<=5||(g===6&&h<12)){for(var i=0;i<6;i++){var fd=addDays(weekStart(TODAY),i);if(fd>=TODAY&&FRI_SPECIAL[fd])return fd}return addDays(weekStart(TODAY),5)}
   return g===6?addDays(TODAY,1):addDays(TODAY,-g)}
 var S={tab:'home',date:lastMeetingOnOrBefore(TODAY),group:'all',q:'',rg:'all',rq:'',smeasure:'sunTotal'};
 S.month=S.date.slice(0,7);
@@ -773,6 +773,9 @@ function sumDay(d,gid){var o={site:0,online:0,main:0,cell:0,total:0};
 /* ---------- week board ---------- */
 function weekDays(){
   var ws=weekStart(S.date),out=[];
+  /* 12-27 사용자 요청: 송구영신(12/31)·신년축복(1/1)이 있는 주는 그 두 칸만. 그 주 주일(12/27)을 고르면 주일 칸만. 다음 주부터는 원래대로 */
+  var sp=[];for(var j=0;j<7;j++){var x=addDays(ws,j);if(FRI_SPECIAL[x]&&inYear(x))sp.push(x)}
+  if(sp.some(function(x){return dowIdx(x)!==5}))return FRI_SPECIAL[S.date]?sp:[S.date];
   for(var i=0;i<7;i++){var d=addDays(ws,i);if(!inYear(d))continue;var k=kindOf(d);if(k!=='etc'||d===S.date||hasRec(d))out.push(d)}
   return out;
 }
@@ -1380,6 +1383,8 @@ main.addEventListener('click',function(e){
     if(S.date===nd0)return;var mc=nd0.slice(0,7)!==S.date.slice(0,7);S.date=nd0;if(mc)render();else renderCheck();return}   /* 다른 달 모임이면 그 달 명단으로 바꿔서 */
   if(t.hasAttribute('data-week')){
     var ws=addDays(weekStart(S.date),7*Number(t.getAttribute('data-week')));
+    var spw=[0,1,2,3,4,5,6].map(function(i){return addDays(ws,i)}).filter(function(d){return FRI_SPECIAL[d]&&inYear(d)});
+    if(spw.some(function(d){return dowIdx(d)!==5})){var pp=spw.filter(function(d){return d<=TODAY});S.date=pp.length?pp[pp.length-1]:spw[0];render();return}   /* 송구영신·신년축복 주로 넘어가면 그 두 칸 */
     var cand=[ws,addDays(ws,5)].filter(inYear);var pastC=cand.filter(function(d){return d<=TODAY});
     S.date=pastC.length?pastC[pastC.length-1]:cand[0];render();return}
   if(t.hasAttribute('data-opencal')){openCal();return}
