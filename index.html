@@ -132,6 +132,7 @@ button{cursor:pointer}
 .dcol[aria-pressed="true"]{background:var(--deep-hi)}
 .c-h{display:flex;align-items:baseline;justify-content:space-between;gap:6px;white-space:nowrap}
 .c-h b{font-size:13px;font-weight:600}
+.cols.many .c-h{flex-wrap:wrap;row-gap:1px}   /* 한 주에 모임이 셋 이상(12/27·12/31·1/1)이면 이름이 길어 날짜를 아랫줄로 */
 .c-h em{font-style:normal;font-size:12px;color:var(--deep-2);font-variant-numeric:tabular-nums}
 .c-tot{display:flex;align-items:baseline;gap:3px;font-size:40px;font-weight:300;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin:10px 0 0}
 .c-tot small{font-size:13px;font-weight:400;color:var(--deep-2);letter-spacing:0}
@@ -652,9 +653,10 @@ function inYear(k){return k>=Y0&&k<=Y1}
    금요철야: 현장 or 온라인.  Any other day picked from the calendar: 특별 모임, 현장 or 온라인 */
 /* 11-29: 주일 형식으로 드리는 특별한 날 (서버 CFG.SPECIAL과 같게). 칸·통계·알림 모두 주일과 똑같고 이름만 달라요 */
 var SPECIAL={'2026-12-25':'성탄예배'};
-/* 12-27: 금요철야 대신 드리는 날 (서버 CFG.FRI_SPECIAL과 같게). 칸·통계는 금요철야와 같고 이름과 알림 시간만 달라요 */
-var FRI_SPECIAL={'2027-01-01':{name:'신년축복예배',at:'13:00'}};
-function kindOf(k){if(SPECIAL[k])return 'sun';var g=dowIdx(k);return g===0?'sun':g===5?'fri':'etc'}
+/* 12-27: 금요철야 형식으로 드리는 날 (서버 CFG.FRI_SPECIAL과 같게). 칸·통계는 금요철야와 같고, 금요일이 아니어도 모임 날이 돼요.
+   at = 출석체크 알림 시간(없으면 알림 없음. 12/31 송구영신은 1/1 오후 1시 알림에 같이 나가요) */
+var FRI_SPECIAL={'2026-12-31':{name:'송구영신예배'},'2027-01-01':{name:'신년축복예배',at:'13:00'}};
+function kindOf(k){if(SPECIAL[k])return 'sun';if(FRI_SPECIAL[k])return 'fri';var g=dowIdx(k);return g===0?'sun':g===5?'fri':'etc'}
 var KIND={sun:'주일예배',fri:'금요철야',etc:'특별 모임'};
 function kname(k){return SPECIAL[k]||(FRI_SPECIAL[k]&&kindOf(k)==='fri'?FRI_SPECIAL[k].name:'')||KIND[kindOf(k)]}
 /* 크리스마스 테마: 폰 시간으로 12월 19~26일(12-11 사용자 요청, 처음엔 25일 하루 → 24~25일 → 19~26일) 켜고, 1분마다 확인해서 날이 바뀌면 끄거나 켜요. 미리보기는 주소 끝에 ?xmas */
@@ -739,7 +741,9 @@ if(!LIVE_URL)(function seed(){
 function lastMeetingOnOrBefore(k){var d=k;for(var i=0;i<8;i++){if(kindOf(d)!=='etc')return d;d=addDays(d,-1)}return k}
 /* 출석 탭을 열면 먼저 보여줄 모임 (11-25 사용자 요청):
    수요일 ~ 토요일 오전 → 그 주 금요철야, 토요일 낮 12시 ~ 화요일 → 그 사이 주일예배 */
-function focusMeeting(){var g=dowIdx(TODAY),h=new Date().getHours();
+function focusMeeting(){var g=dowIdx(TODAY),h=new Date().getHours(),yd=addDays(TODAY,-1);
+  if(h<5&&FRI_SPECIAL[yd])return yd;   /* 송구영신처럼 자정을 넘기는 예배: 새벽 5시 전에는 어제 모임 */
+  if(FRI_SPECIAL[TODAY])return TODAY;
   if(g>=3&&g<=5||(g===6&&h<12))return addDays(weekStart(TODAY),5);
   return g===6?addDays(TODAY,1):addDays(TODAY,-g)}
 var S={tab:'home',date:lastMeetingOnOrBefore(TODAY),group:'all',q:'',rg:'all',rq:'',smeasure:'sunTotal'};
@@ -761,8 +765,10 @@ var ICON={
 };
 
 /* ---------- totals ---------- */
+/* 보드에 옆 달 모임이 같이 보일 때(12/31·1/1)는 그 달 명단으로 세요 */
+function memFor(d){var y=d.slice(0,7);return (LIVE_URL&&LV.cur&&y!==LV.cur&&LV.mem[y])?LV.mem[y].members:M}
 function sumDay(d,gid){var o={site:0,online:0,main:0,cell:0,total:0};
-  M.forEach(function(m){if(gid&&m.group!==gid)return;var r=rec(d,m.id);if(r.svc){o[r.svc]++;o.total++}if(r.cell)o.cell++});return o}
+  memFor(d).forEach(function(m){if(gid&&m.group!==gid)return;var r=rec(d,m.id);if(r.svc){o[r.svc]++;o.total++}if(r.cell)o.cell++});return o}
 
 /* ---------- week board ---------- */
 function weekDays(){
@@ -792,7 +798,7 @@ function boardHTML(){
     '<div class="t"><span class="eyebrow">'+title+(thisWeek?'<span class="now">이번 주</span>':'')+'</span><b>'+dotD(ws)+' – '+dotD(we)+'</b></div>'+
     '<button type="button" class="wbtn" data-week="1" aria-label="다음 주"'+(nextOk?'':' disabled')+'>'+ICON.next+'</button>'+
     '<button type="button" class="wbtn" data-opencal aria-label="달력에서 날짜 고르기">'+ICON.cal+'</button><button type="button" class="wbtn" data-copyweek aria-label="이번 주 요약 복사 (카톡용)">'+ICON.copy+'</button></div>'+
-    '<div class="cols">'+cols.join('')+'</div></section>';
+    '<div class="cols'+(cols.length>2?' many':'')+'">'+cols.join('')+'</div></section>';
 }
 function refreshBoard(){var b=$('.board');if(b)b.outerHTML=boardHTML()}
 
@@ -880,6 +886,7 @@ function renderHome(){
   var head=gap===0?'오늘은 '+kname(nm)+' 날이에요':kname(nm)+'까지 '+gap+'일';
   if(gap===0&&SPECIAL[nm]==='성탄예배')head='메리 크리스마스! 오늘은 성탄예배 날이에요';
   if(gap===0&&nm.slice(5)==='01-01'&&kname(nm)==='신년축복예배')head='새해 복 많이 받으세요! 오늘은 신년축복예배 날이에요';
+  if(gap===0&&nm.slice(5)==='12-31'&&kname(nm)==='송구영신예배')head='한 해 수고 많으셨어요! 오늘은 송구영신예배 날이에요';
   var bs=weekBirthdays(),list=sortedNotices(),SHOWN=4;
   var shown=S.allNotices?list:list.slice(0,SHOWN);
   var top=
@@ -957,7 +964,7 @@ function setAdmin(on){S.admin=on;try{if(on)localStorage.setItem(ADMIN_KEY,'1');e
 function t2k(t){var h=+t.slice(0,2);return (h<12?'오전 ':'오후 ')+(h%12||12)+':'+t.slice(3)}
 function upcomingAlerts(n){var out=[];
   for(var i=0;i<28;i++){var d=addDays(TODAY,i),g=kindOf(d);
-    if(NOTIFY.att&&g==='fri')out.push({d:d,t:FRI_SPECIAL[d]?FRI_SPECIAL[d].at:'22:30',what:'출석체크 부탁드립니다~! ('+kname(d)+')'});
+    if(NOTIFY.att&&g==='fri'&&!(FRI_SPECIAL[d]&&!FRI_SPECIAL[d].at))out.push({d:d,t:FRI_SPECIAL[d]?FRI_SPECIAL[d].at:'22:30',what:'출석체크 부탁드립니다~! ('+kname(d)+')'});
     if(NOTIFY.att&&g==='sun')out.push({d:d,t:'18:00',what:'출석체크 부탁드립니다~! ('+kname(d)+')'});
     if(NOTIFY.notice)NOTICES.forEach(function(x){if(x.date&&x.remind&&addDays(x.date,-1)===d)out.push({d:d,t:'20:00',what:'내일: '+x.title})});}
   out.sort(function(a,b){return (a.d+a.t)<(b.d+b.t)?-1:1});return out.slice(0,n)}
@@ -1370,7 +1377,7 @@ main.addEventListener('click',function(e){
     renderHome();return}
   if(t.hasAttribute('data-gocheck')){S.date=focusMeeting();clampDates();go('check');return}
   if(t.hasAttribute('data-date')){var nd0=t.getAttribute('data-date');if(S.tab==='home'){S.date=nd0;go('check');return}
-    if(S.date===nd0)return;S.date=nd0;renderCheck();return}
+    if(S.date===nd0)return;var mc=nd0.slice(0,7)!==S.date.slice(0,7);S.date=nd0;if(mc)render();else renderCheck();return}   /* 다른 달 모임이면 그 달 명단으로 바꿔서 */
   if(t.hasAttribute('data-week')){
     var ws=addDays(weekStart(S.date),7*Number(t.getAttribute('data-week')));
     var cand=[ws,addDays(ws,5)].filter(inYear);var pastC=cand.filter(function(d){return d<=TODAY});
@@ -1396,6 +1403,8 @@ function go(tab,fromBack){if(!fromBack&&tab!==S.tab)hPush({tab:tab});S.tab=tab;A
 /* 같은 탭을 다시 그릴 때는 칩 줄(가로 스크롤) 위치를 그대로 둬요 (11-25 사용자 요청) */
 var lastTab=null;
 function render(){if(LIVE_URL&&!liveReady()){liveEnsure();return}
+  if(LIVE_URL&&LV.cur!==viewYm()&&LV.mem[viewYm()])liveUse(viewYm());
+  if(LIVE_URL)liveWeek();
   var xs=lastTab===S.tab?Array.prototype.map.call(main.querySelectorAll('.scrollx'),function(e){return e.scrollLeft}):[];lastTab=S.tab;
   if(S.tab==='home')renderHome();else if(S.tab==='check')renderCheck();else if(S.tab==='stats')renderStats();else renderRoster();
   Array.prototype.forEach.call(main.querySelectorAll('.scrollx'),function(e,i){if(xs[i])e.scrollLeft=xs[i]})}
@@ -1404,7 +1413,14 @@ document.querySelector('.nav').addEventListener('click',function(e){var b=e.targ
   go(tb)});
 
 /* ---------- live: load from the sheet, save queue (works offline), my cell ---------- */
-var LV={loaded:{},loading:{},dates:{},months:[],busy:false,q:[],err:0};
+var LV={loaded:{},loading:{},dates:{},months:[],busy:false,q:[],err:0,mem:{},cur:'',tried:{}};
+/* 12-27: 한 주가 두 달에 걸치면(12/27 주 → 12/31 송구영신은 12월, 1/1 신년축복은 1월) 출석 보드에 둘 다 보이게 옆 달도 불러와요.
+   명단(M)은 보고 있는 날짜의 달 것으로 바꿔 끼워요 */
+function weekYms(){if(S.tab!=='check')return [];var ws=weekStart(S.date),o=[];for(var i=0;i<7;i++){var y=addDays(ws,i).slice(0,7);if(y!==viewYm()&&o.indexOf(y)<0&&LV.months.indexOf(y)>=0)o.push(y)}return o}
+function liveWeek(force){weekYms().forEach(function(y){if(LV.loading[y])return;if(!force&&(LV.loaded[y]||Date.now()-(LV.tried[y]||0)<20000))return;LV.tried[y]=Date.now();liveLoad(y).then(function(d){if(d)renderSafe()})})}
+function liveUse(ym){var d=LV.mem[ym];if(!d)return;
+  M.length=0;d.members.forEach(function(x,i){M.push({id:x.id,name:x.name,group:x.group,section:x.section,role:x.role||'',gender:x.gender||'',birth:x.birth||'',phone:x.phone||'',gen:x.gen||'',note:x.note||'',comment:x.comment||'',ord:i+1})});
+  ordSeq=M.length;d.groups.forEach(function(g){var G=gOf(g.id);if(G)G.leader=g.leader||''});LV.cur=ym}
 var Q_KEY='saengmyeong-queue',CELL_KEY='saengmyeong-mycell';
 try{LV.q=JSON.parse(localStorage.getItem(Q_KEY)||'[]')||[]}catch(e){LV.q=[]}
 function saveQ(){try{localStorage.setItem(Q_KEY,JSON.stringify(LV.q))}catch(e){}}
@@ -1448,11 +1464,8 @@ function liveApply(d){
   if(d.today)TODAY=d.today;
   if(d.months&&d.months.length){LV.months=d.months;Y0=d.months[0]+'-01';var lm=d.months[d.months.length-1].split('-').map(Number);Y1=lm[0]+'-'+pad(lm[1])+'-'+pad(new Date(lm[0],lm[1],0).getDate())}
   LV.dates[d.ym]=d.dates||[];
-  if(d.ym===viewYm()||!M.length){
-    M.length=0;(d.members||[]).forEach(function(x,i){M.push({id:x.id,name:x.name,group:x.group,section:x.section,role:x.role||'',gender:x.gender||'',birth:x.birth||'',phone:x.phone||'',gen:x.gen||'',note:x.note||'',comment:x.comment||'',ord:i+1})});
-    ordSeq=M.length;
-    (d.groups||[]).forEach(function(g){var G=gOf(g.id);if(G)G.leader=g.leader||''});
-  }
+  LV.mem[d.ym]={members:d.members||[],groups:d.groups||[]};
+  if(d.ym===viewYm()||!M.length)liveUse(d.ym);
   Object.keys(A).forEach(function(k){if(k.slice(0,7)===d.ym)delete A[k]});
   Object.keys(d.att||{}).forEach(function(dt){Object.keys(d.att[dt]).forEach(function(n){A[dt]=A[dt]||{};A[dt][n]=d.att[dt][n]})});
   LV.q.forEach(function(op){if(op.a==='mark'&&op.date.slice(0,7)===d.ym){var p={};if('svc' in op)p.svc=op.svc;if('cell' in op)p.cell=op.cell;put(op.date,op.name,p,true)}});
@@ -1476,7 +1489,7 @@ function liveStart(){
   main.innerHTML='<p class="empty">출석부를 불러오는 중이에요…</p>';
   var snap=loadSnap(viewYm());if(snap&&snap.ym===viewYm()){liveApply(snap);clampDates();renderSafe()}
   liveLoad(viewYm()).then(function(d){if(!d)return;clampDates();if(!liveReady())liveEnsure();else renderSafe();if(passed())askMyCell();sayHello()});
-  setInterval(function(){if(document.hidden)return;liveFlush();liveLoad(viewYm()).then(function(d){if(d)renderSafe()})},20000);
+  setInterval(function(){if(document.hidden)return;liveFlush();liveLoad(viewYm()).then(function(d){if(d)renderSafe()});liveWeek(true)},20000);
   document.addEventListener('visibilitychange',function(){if(document.hidden){liveFlush();return}   /* 앱을 내리면 기다리지 않고 바로 보내기 */
     if(!document.hidden){liveFlush();liveLoad(viewYm()).then(function(d){if(d)renderSafe()})}});
   window.addEventListener('online',liveFlush);
