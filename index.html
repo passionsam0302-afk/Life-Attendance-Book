@@ -576,9 +576,59 @@ html.xmas .nav button[aria-current="page"] svg{background:#B8232C;border-radius:
 .xm-stage > :not(svg){position:relative;z-index:1}
 .xm-stage svg.xm{position:absolute;left:0;top:6px;width:100%;height:66px;overflow:visible;pointer-events:none}
 .xm-stage svg.xm-back{z-index:0}.xm-stage svg.xm-front{z-index:2}
+.xm-stage.ny-stage{padding-top:74px}
+.xm-stage.ny-stage svg.xm{top:0;height:72px}
 html.xmas .xm-snow{display:block;position:fixed;inset:0;pointer-events:none;z-index:15;overflow:hidden}
 .xm-snow i{position:absolute;top:0;border-radius:50%;background:#fff;box-shadow:0 0 3px rgba(150,170,190,.55);animation:xmfall linear infinite}
 @keyframes xmfall{from{transform:translate3d(0,-4vh,0)}to{transform:translate3d(24px,104vh,0)}}
+/* 송구영신(html.nye, 밤하늘·달·별)과 신년축복(html.newyear, 아침 하늘·해돋이). 12-28 사용자 확정, 켜는 때는 nyMode() */
+.ny-stars{display:none}
+html.nye:root,html.nye:root[data-theme]{--ground:#0C1430;--surface:#16204A;--surface-2:#1F2B5A;--line:#2B3970;--ink:#EEF1FB;--ink-2:#BAC3E4;--ink-3:#8C96C2;
+  --leaf:#F2C94C;--leaf-ink:#1B1A33;--leaf-soft:#2E3352;--sky:#9DB8FF;--sky-ink:#0B1430;--sky-soft:#24316A;--gold:#F2C94C;--gold-ink:#1B1A33;--gold-soft:#36385A;
+  --deep:#0A1233;--deep-hi:rgba(157,184,255,.14);--deep-lo:#0A1233;--deep-ink:#F6F2E4;--deep-2:#AFB8DD;--deep-line:rgba(246,242,228,.14);--deep-fill:rgba(246,242,228,.06);
+  --b-site:#F2C94C;--b-online:#9DB8FF;--b-main:#EDE6CF;--b-cell:#F6F2E4;--card-ivory:#16204A;--k-site-on:#F2C94C;--k-online-on:#9DB8FF;--k-main-on:#EDE6CF;
+  --heat:#6F8FE8;--heat-ink:#fff;--logo-bg:#101A3E;--logo-line:#2B3970;--logo-leaf:#F2C94C;--logo-leaf-2:#FFE9A6;--logo-stem:#F2C94C;--scrim:rgba(0,0,0,.6);--danger:#FF9A85;color-scheme:dark}
+html.nye body{background:linear-gradient(180deg,#060B20 0%,#0F1940 45%,#1A2756 100%) fixed #0C1430}
+html.nye body::before{content:"";position:fixed;left:0;right:0;top:0;height:4px;z-index:25;background:linear-gradient(90deg,#F2C94C,#FFF3C4 50%,#F2C94C)}
+html.nye .ny-stars{display:block;position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.ny-stars i{position:absolute;border-radius:50%;background:#FFF8E1;animation:nytw ease-in-out infinite alternate}
+@keyframes nytw{from{opacity:.1}to{opacity:.7}}
+html.nye .app{position:relative;z-index:1}
+html.nye .brand h1{color:#F2C94C}
+html.nye .home-h h2,html.nye .entry-h h2,html.nye .page-h h2{color:#FFF3C4}
+html.nye .home-h p,html.nye .sec-t h3{color:#F2C94C}
+html.nye .board,html.nye .daycard{background:linear-gradient(180deg,#081030,#152153);box-shadow:inset 0 0 0 1px rgba(242,201,76,.28)}
+html.nye .wk .now{color:#F2C94C}
+html.nye .gate{background:#0C1430}
+html.nye .chip{background:#1F2B5A;color:#DDE3F7}
+html.nye .chip[aria-pressed="true"]{background:#F2C94C;color:#1B1A33}
+html.nye .ghead{background:#1F2B5A;border-radius:12px;padding:8px 10px 8px 12px;margin-bottom:4px}
+html.nye .ghead h3{color:#FFF3C4}
+html.nye .nav{background:#060B20;border-top:1px solid #1F2B5A}
+html.nye .nav button{color:rgba(238,241,251,.55)}
+html.nye .nav button[aria-current="page"]{color:#F2C94C}
+html.newyear:root,html.newyear:root[data-theme]{--ground:#FFF5EC;--surface:#FFFDFA;--surface-2:#FCEBDD;--line:#F2D9C4;--ink:#2A1C18;--ink-2:#5F4A42;--ink-3:#8C7469;
+  --leaf:#E2553A;--leaf-ink:#fff;--leaf-soft:#FDE3D8;--sky:#4A6FB5;--sky-ink:#fff;--sky-soft:#E1E9F7;--gold:#D68A12;--gold-ink:#fff;--gold-soft:#FCEDCF;
+  --deep:#FFE8D6;--deep-hi:rgba(255,255,255,.2);--deep-lo:#FFE1CB;--deep-ink:#fff;--deep-2:#FFE6D6;--deep-line:rgba(255,255,255,.24);--deep-fill:rgba(255,255,255,.14);
+  --b-site:#FFE08A;--b-online:#D3E2FF;--b-main:#FFFFFF;--b-cell:#FFFFFF;--card-ivory:#FFFDFA;
+  --logo-bg:#FFF1E2;--logo-line:#F5C9A8;--logo-leaf:#E2553A;--logo-leaf-2:#F6A04D;--logo-stem:#C4452C}
+html.newyear body{background:linear-gradient(180deg,#FFC2A0 0%,#FFDCC2 170px,#FFF5EC 440px) no-repeat #FFF5EC}
+html.newyear body::before{content:"";position:fixed;left:0;right:0;top:0;height:5px;z-index:25;background:linear-gradient(90deg,#6B5BA8,#E2553A 55%,#F6B04D)}
+html.newyear .brand h1{color:#C4452C}
+html.newyear .home-h h2,html.newyear .entry-h h2,html.newyear .page-h h2{color:#7A2E1C}
+html.newyear .home-h p,html.newyear .sec-t h3{color:#E2553A}
+html.newyear .board,html.newyear .daycard{background:linear-gradient(180deg,#5D5BA8 0%,#B8668C 42%,#EE8558 78%,#F7B35C 100%);box-shadow:none}
+html.newyear .wk .now{color:#FFE08A}
+html.newyear .gate{background:#FFF5EC;--deep:#FFF5EC;--deep-ink:#7A2E1C;--deep-2:#8C6658;--deep-fill:rgba(122,46,28,.07);--b-site:#E2553A;--b-main:#C4452C}
+html.newyear .chip{background:#FCE3D3;color:#7A2E1C}
+html.newyear .chip[aria-pressed="true"]{background:#E2553A;color:#fff}
+html.newyear .ghead{background:#FCE3D3;border-radius:12px;padding:8px 10px 8px 12px;margin-bottom:4px}
+html.newyear .group:nth-child(odd) .ghead{background:#FFEBCC}
+html.newyear .ghead h3{color:#7A2E1C}
+html.newyear .nav{background:linear-gradient(90deg,#E2553A,#F29A4A);border-top:0}
+html.newyear .nav button{color:rgba(255,255,255,.72)}
+html.newyear .nav button[aria-current="page"]{color:#fff}
+html.newyear .nav button[aria-current="page"] svg{background:rgba(255,255,255,.24);border-radius:10px;padding:2px 10px;box-sizing:content-box}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -619,6 +669,7 @@ html.xmas .xm-snow{display:block;position:fixed;inset:0;pointer-events:none;z-in
   </div>
 </div>
 <div class="xm-snow" id="xm-snow" aria-hidden="true"></div>
+<div class="ny-stars" id="ny-stars" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="push" id="push" role="status" aria-live="polite"></div>
 <div class="scrim" id="scrim" hidden></div>
@@ -662,21 +713,54 @@ function kname(k){return SPECIAL[k]||(FRI_SPECIAL[k]&&kindOf(k)==='fri'?FRI_SPEC
 /* 크리스마스 테마: 폰 시간으로 12월 19~26일(12-11 사용자 요청, 처음엔 25일 하루 → 24~25일 → 19~26일) 켜고, 1분마다 확인해서 날이 바뀌면 끄거나 켜요. 미리보기는 주소 끝에 ?xmas */
 var XM_FORCE=(function(){try{return /[?&]xmas(=|&|$)/.test(location.search)}catch(e){return false}})();
 function xmOn(){var md=fromD(new Date()).slice(5);return XM_FORCE||(md>='12-19'&&md<='12-26')}
-function xmOpen(){return xmOn()?'<div class="xm-stage"><svg class="xm xm-back" viewBox="0 0 340 66" preserveAspectRatio="xMidYMin meet" aria-hidden="true">'+
+function xmOpen(){if(!xmOn()&&nyMode())return nyOpen(nyMode());return xmOn()?'<div class="xm-stage"><svg class="xm xm-back" viewBox="0 0 340 66" preserveAspectRatio="xMidYMin meet" aria-hidden="true">'+
   '<g transform="translate(70,-9)"><circle cy="41" r="16" fill="#F5D3B6"/><path d="M-16 42C-17 53-10 62 0 62C10 62 17 53 16 42C12 47 6 49 0 48C-6 49-12 47-16 42Z" fill="#FFFDF8" stroke="#E3DACB" stroke-width=".7"/><path d="M-9 47C-5 43.5-1 45 0 46.5C1 45 5 43.5 9 47C5 50 1 49 0 48C-1 49-5 50-9 47Z" fill="#FFFDF8" stroke="#E3DACB" stroke-width=".6"/><circle cx="-6" cy="39" r="1.9" fill="#2A211C"/><circle cx="6" cy="39" r="1.9" fill="#2A211C"/><circle cx="-10.5" cy="43.5" r="3" fill="#EE9C93" opacity=".55"/><circle cx="10.5" cy="43.5" r="3" fill="#EE9C93" opacity=".55"/><path d="M-19 27C-18 11-6 2 8 3C20 4 28 12 31 22L25 24C21 16 15 13 10 13C15 18 18 22 19 27Z" fill="#C3262F"/><rect x="-21" y="24" width="42" height="8.5" rx="4.25" fill="#FFFDF8" stroke="#E3DACB" stroke-width=".6"/><circle cx="30" cy="24" r="5" fill="#FFFDF8" stroke="#E3DACB" stroke-width=".6"/></g>'+
   '<g transform="translate(270,-9)"><circle cy="33" r="25" fill="none" stroke="#EBD9A6" stroke-width="2.2" opacity=".9"/><path d="M-17 36C-18 22-10 14 0 14C10 14 18 22 17 36L19 62L-19 62Z" fill="#6A4A30"/><path d="M-24 62C-22 54-15 51-9 50L9 50C15 51 22 54 24 62Z" fill="#FFFDF8" stroke="#E3DACB" stroke-width=".7"/><ellipse cy="36" rx="13" ry="15" fill="#F5D3B6"/><path d="M-13.5 33C-13 21-6 17 0 17C6 17 13 21 13.5 33C11 27 6 23.5 1 22.8L0 20.5L-1 22.8C-6 23.5-11 27-13.5 33Z" fill="#6A4A30"/><path d="M-13 37C-13.5 48-7 55 0 55C7 55 13.5 48 13 37C11.5 42 9 44.5 6 45C4 43.4-4 43.4-6 45C-9 44.5-11.5 42-13 37Z" fill="#4E3320"/><path d="M-6.5 43.6C-3.5 41.6-1 42.4 0 43.3C1 42.4 3.5 41.6 6.5 43.6C3.2 45 1 44.8 0 44.2C-1 44.8-3.2 45-6.5 43.6Z" fill="#4E3320"/><path d="M-2.2 47Q0 48.2 2.2 47" fill="none" stroke="#C98E78" stroke-width="1.1" stroke-linecap="round"/><path d="M-8.5 31.8Q-6 30.2-3 31.4M8.5 31.8Q6 30.2 3 31.4" fill="none" stroke="#4E3320" stroke-width="1.2" stroke-linecap="round"/><circle cx="-5" cy="35.5" r="1.7" fill="#2A211C"/><circle cx="5" cy="35.5" r="1.7" fill="#2A211C"/><circle cx="-8.5" cy="39.5" r="2.4" fill="#EE9C93" opacity=".35"/><circle cx="8.5" cy="39.5" r="2.4" fill="#EE9C93" opacity=".35"/></g></svg>':''}
-function xmClose(){return xmOn()?'<svg class="xm xm-front" viewBox="0 0 340 66" preserveAspectRatio="xMidYMin meet" aria-hidden="true">'+
+function xmClose(){if(!xmOn()&&nyMode())return nyClose(nyMode());return xmOn()?'<svg class="xm xm-front" viewBox="0 0 340 66" preserveAspectRatio="xMidYMin meet" aria-hidden="true">'+
   '<path d="M92 40Q166 50 240 40L240 56Q166 66 92 56Z" fill="#FFFDF8" stroke="#C3262F" stroke-width="1.4"/><text x="166" y="54.5" text-anchor="middle" font-size="11.5" font-weight="700" fill="#C3262F" font-family="Pretendard,system-ui,sans-serif" letter-spacing=".5">Merry Christmas</text>'+
   '<g transform="translate(70,0)"><ellipse cx="-21" cy="55" rx="7.5" ry="5.5" fill="#FFFDF8" stroke="#D9CFBD" stroke-width=".8"/><ellipse cx="21" cy="55" rx="7.5" ry="5.5" fill="#FFFDF8" stroke="#D9CFBD" stroke-width=".8"/><path d="M-24 53.5v3M-21 53v3.5M18 53v3.5M21 53.5v3" stroke="#D9CFBD" stroke-width=".8"/></g>'+
   '<g transform="translate(270,0)"><ellipse cx="-20" cy="55" rx="7" ry="5.5" fill="#F5D3B6" stroke="#E5B693" stroke-width=".8"/><ellipse cx="20" cy="55" rx="7" ry="5.5" fill="#F5D3B6" stroke="#E5B693" stroke-width=".8"/></g></svg></div>':''}
+/* 송구영신·신년 테마 (12-28 사용자 확정): 폰 시간으로 송구영신 12/31 오후 6시 ~ 1/1 새벽 5시, 신년 1/1 새벽 5시 ~ 밤 12시.
+   미리보기는 주소 끝 ?nye / ?newyear */
+var NY_ON=true;
+var NY_FORCE=(function(){try{var m=location.search.match(/[?&](nye|newyear)(?=[=&]|$)/);return m?m[1]:''}catch(e){return ''}})();
+function nyMode(){if(NY_FORCE)return NY_FORCE;if(!NY_ON)return '';var n=new Date(),md=fromD(n).slice(5),h=n.getHours();
+  if((md==='12-31'&&h>=18)||(md==='01-01'&&h<5))return 'nye';return md==='01-01'?'newyear':''}
+/* 12-28 사용자 요청: 장식이 아래 카드와 너무 붙어 보임 → 무대를 74px로 높이고(카드 위 가장자리 = 그림 y 74), 글씨·달·구름은 카드에서 20px 넘게 띄워요 */
+function nyOpen(t){var g='',F='font-family="Pretendard,system-ui,sans-serif"';
+  function spark(x,y,r){return '<path d="M'+x+' '+(y-r)+'l'+(r*.28).toFixed(2)+' '+(r*.72).toFixed(2)+' '+(r*.72).toFixed(2)+' '+(r*.28).toFixed(2)+'-'+(r*.72).toFixed(2)+' '+(r*.28).toFixed(2)+'L'+x+' '+(y+r)+'l-'+(r*.28).toFixed(2)+'-'+(r*.72).toFixed(2)+'-'+(r*.72).toFixed(2)+'-'+(r*.28).toFixed(2)+' '+(r*.72).toFixed(2)+'-'+(r*.28).toFixed(2)+'Z"/>'}
+  if(t==='nye'){
+    g='<defs><radialGradient id="nyGlow"><stop offset="0" stop-color="#FFE9A6" stop-opacity=".45"/><stop offset="1" stop-color="#FFE9A6" stop-opacity="0"/></radialGradient><mask id="nyCres"><rect x="220" y="-10" width="120" height="90" fill="#fff"/><circle cx="291" cy="23" r="16" fill="#000"/></mask></defs>'+
+      '<circle cx="282" cy="31" r="34" fill="url(#nyGlow)"/><circle cx="282" cy="31" r="18" fill="#F7D774" mask="url(#nyCres)"/>'+
+      '<g fill="#FFF3C4">'+spark(44,28,6)+spark(100,12,3.6)+spark(214,18,4.2)+spark(326,50,3.2)+'</g>'+
+      '<g fill="#FFF8E1" opacity=".8"><circle cx="18" cy="46" r="1.1"/><circle cx="72" cy="40" r=".9"/><circle cx="134" cy="10" r="1"/><circle cx="244" cy="50" r=".9"/><circle cx="190" cy="8" r="1"/></g>'+
+      '<text x="152" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#F2C94C" '+F+' letter-spacing="1.2">2026 → 2027</text>'+
+      '<text x="152" y="51" text-anchor="middle" font-size="10.5" fill="#C9D1EE" '+F+' letter-spacing="3">송구영신</text>';
+  }else{
+    var rays='';[198,216,234,252,270,288,306,324,342].forEach(function(a,i){var r=a*Math.PI/180,c=Math.cos(r),sn=Math.sin(r),L=i%2?40:46;rays+='<line x1="'+(170+c*30).toFixed(1)+'" y1="'+(76+sn*30).toFixed(1)+'" x2="'+(170+c*L).toFixed(1)+'" y2="'+(76+sn*L).toFixed(1)+'"/>'});
+    function cloud(x,y,k){return '<path transform="translate('+x+' '+y+') scale('+k+')" d="M0 12c0-5 4-8 9-8 2-5 11-6 14 0 5-1 9 2 9 6 0 1.5-1 2-2.5 2H1.5C.5 12 0 12 0 12Z"/>'}
+    g='<defs><radialGradient id="nySun" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#FFF1A8"/><stop offset=".55" stop-color="#FFC24D"/><stop offset="1" stop-color="#F7893B"/></radialGradient><radialGradient id="nySunGlow"><stop offset="0" stop-color="#FFD27A" stop-opacity=".6"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient></defs>'+
+      '<circle cx="170" cy="76" r="58" fill="url(#nySunGlow)"/>'+
+      '<g stroke="#F59A3A" stroke-width="2.4" stroke-linecap="round" opacity=".85">'+rays+'</g>'+
+      '<circle cx="170" cy="76" r="24" fill="url(#nySun)"/>'+
+      '<g fill="#FFFDFA" opacity=".95">'+cloud(36,16,1.15)+cloud(266,10,1)+'</g>'+
+      '<text x="170" y="17" text-anchor="middle" font-size="14" font-weight="800" fill="#C4452C" '+F+' letter-spacing="2">2027</text>'+
+      '<text x="64" y="52" text-anchor="middle" font-size="11.5" font-weight="700" fill="#C4452C" '+F+' letter-spacing="1.4">HAPPY</text>'+
+      '<text x="278" y="52" text-anchor="middle" font-size="11.5" font-weight="700" fill="#C4452C" '+F+' letter-spacing="1.4">NEW YEAR</text>';
+  }
+  return '<div class="xm-stage ny-stage"><svg class="xm xm-back" viewBox="0 0 340 72" preserveAspectRatio="xMidYMin meet" aria-hidden="true">'+g+'</svg>'}
+function nyClose(t){return '</div>'}
 function xmInit(){
   var b='',C=['#B8232C','#C9A24A','#2F6B45'];for(var i=0;i<16;i++){var x=12+i*24.4,t=(x%97.5)/97.5,y=6+30*t*(1-t);b+='<line x1="'+x.toFixed(1)+'" y1="'+(y-3).toFixed(1)+'" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#8C7B5E" stroke-width="1"/><circle cx="'+x.toFixed(1)+'" cy="'+(y+3.6).toFixed(1)+'" r="3.8" fill="'+C[i%3]+'"/>'}
   var g=document.getElementById('xm-bulbs');if(g)g.innerHTML=b;
   var s='';for(var j=0;j<38;j++){var z=3+Math.random()*4.5;s+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;width:'+z.toFixed(1)+'px;height:'+z.toFixed(1)+'px;opacity:'+(.35+Math.random()*.4).toFixed(2)+';animation-duration:'+(9+Math.random()*9).toFixed(1)+'s;animation-delay:-'+(Math.random()*18).toFixed(1)+'s"></i>'}
   var sn=document.getElementById('xm-snow');if(sn)sn.innerHTML=s;
-  document.documentElement.classList.toggle('xmas',xmOn());
-  setInterval(function(){var on=xmOn();if(on===document.documentElement.classList.contains('xmas'))return;
-    document.documentElement.classList.toggle('xmas',on);var ae=document.activeElement;if(!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))render()},60000);
+  var st='';for(var k=0;k<26;k++){var zz=1+Math.random()*1.4,ed=k%2?96.6+Math.random()*3:Math.random()*3;st+='<i style="left:'+ed.toFixed(1)+'%;top:'+(Math.random()*100).toFixed(1)+'%;width:'+zz.toFixed(1)+'px;height:'+zz.toFixed(1)+'px;animation-duration:'+(1.6+Math.random()*2.6).toFixed(1)+'s;animation-delay:-'+(Math.random()*3).toFixed(1)+'s"></i>'}
+  var se=document.getElementById('ny-stars');if(se)se.innerHTML=st;
+  function seasonSet(){var R=document.documentElement.classList,ny=xmOn()?'':nyMode();R.toggle('xmas',xmOn());R.toggle('nye',ny==='nye');R.toggle('newyear',ny==='newyear')}
+  seasonSet();
+  setInterval(function(){var R=document.documentElement.classList,ny=xmOn()?'':nyMode();if(xmOn()===R.contains('xmas')&&(ny==='nye')===R.contains('nye')&&(ny==='newyear')===R.contains('newyear'))return;
+    seasonSet();var ae=document.activeElement;if(!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))render()},60000);
 }
 var SVC_LABEL={site:'현장',online:'온라인',main:'대예배'};
 function svcText(kind,v){if(!v)return '';if(kind==='sun')return v==='main'?'대예배':'5부 '+SVC_LABEL[v];return SVC_LABEL[v]}
@@ -1063,7 +1147,7 @@ function renderStats(){
   var avg=past.length?Math.round(past.reduce(function(a,d){return a+cnt(d)},0)/past.length):0;
   var rows=GROUPS.map(function(g){var size=M.filter(function(m){return m.group===g.id}).length;
     return '<tr><th class="row" scope="row">'+g.name+'</th>'+ds.map(function(d){if(d>TODAY)return '<td class="fut">–</td>';var c=cnt(d,g.id),r=size?c/size:0;
-      return '<td style="background:color-mix(in srgb,var(--leaf) '+Math.round(r*88)+'%,var(--surface-2));color:'+(r>.5?'var(--leaf-ink)':'var(--ink)')+'">'+c+'</td>'}).join('')+'</tr>'}).join('');
+      return '<td style="background:color-mix(in srgb,var(--heat,var(--leaf)) '+Math.round(r*88)+'%,var(--surface-2));color:'+(r>.5?'var(--heat-ink,var(--leaf-ink))':'var(--ink)')+'">'+c+'</td>'}).join('')+'</tr>'}).join('');
   var total='<tr class="total"><th class="row" scope="row">합계</th>'+ds.map(function(d){return d>TODAY?'<td class="fut">–</td>':'<td>'+cnt(d)+'</td>'}).join('')+'</tr>';
   main.innerHTML=
     '<div class="page-h"><div><h2>현황</h2><p>출석부 시트 월별 탭 맨 위 합계와 같은 숫자예요.</p></div></div>'+
