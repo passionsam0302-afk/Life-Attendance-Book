@@ -652,9 +652,11 @@ function inYear(k){return k>=Y0&&k<=Y1}
    금요철야: 현장 or 온라인.  Any other day picked from the calendar: 특별 모임, 현장 or 온라인 */
 /* 11-29: 주일 형식으로 드리는 특별한 날 (서버 CFG.SPECIAL과 같게). 칸·통계·알림 모두 주일과 똑같고 이름만 달라요 */
 var SPECIAL={'2026-12-25':'성탄예배'};
+/* 12-27: 금요철야 대신 드리는 날 (서버 CFG.FRI_SPECIAL과 같게). 칸·통계는 금요철야와 같고 이름과 알림 시간만 달라요 */
+var FRI_SPECIAL={'2027-01-01':{name:'신년축복예배',at:'13:00'}};
 function kindOf(k){if(SPECIAL[k])return 'sun';var g=dowIdx(k);return g===0?'sun':g===5?'fri':'etc'}
 var KIND={sun:'주일예배',fri:'금요철야',etc:'특별 모임'};
-function kname(k){return SPECIAL[k]||KIND[kindOf(k)]}
+function kname(k){return SPECIAL[k]||(FRI_SPECIAL[k]&&kindOf(k)==='fri'?FRI_SPECIAL[k].name:'')||KIND[kindOf(k)]}
 /* 크리스마스 테마: 폰 시간으로 12월 19~26일(12-11 사용자 요청, 처음엔 25일 하루 → 24~25일 → 19~26일) 켜고, 1분마다 확인해서 날이 바뀌면 끄거나 켜요. 미리보기는 주소 끝에 ?xmas */
 var XM_FORCE=(function(){try{return /[?&]xmas(=|&|$)/.test(location.search)}catch(e){return false}})();
 function xmOn(){var md=fromD(new Date()).slice(5);return XM_FORCE||(md>='12-19'&&md<='12-26')}
@@ -877,6 +879,7 @@ function renderHome(){
   var nm=nextMeeting(),gap=dayDiff(TODAY,nm),kind=kindOf(nm);
   var head=gap===0?'오늘은 '+kname(nm)+' 날이에요':kname(nm)+'까지 '+gap+'일';
   if(gap===0&&SPECIAL[nm]==='성탄예배')head='메리 크리스마스! 오늘은 성탄예배 날이에요';
+  if(gap===0&&nm.slice(5)==='01-01'&&kname(nm)==='신년축복예배')head='새해 복 많이 받으세요! 오늘은 신년축복예배 날이에요';
   var bs=weekBirthdays(),list=sortedNotices(),SHOWN=4;
   var shown=S.allNotices?list:list.slice(0,SHOWN);
   var top=
@@ -954,7 +957,7 @@ function setAdmin(on){S.admin=on;try{if(on)localStorage.setItem(ADMIN_KEY,'1');e
 function t2k(t){var h=+t.slice(0,2);return (h<12?'오전 ':'오후 ')+(h%12||12)+':'+t.slice(3)}
 function upcomingAlerts(n){var out=[];
   for(var i=0;i<28;i++){var d=addDays(TODAY,i),g=kindOf(d);
-    if(NOTIFY.att&&g==='fri')out.push({d:d,t:'22:30',what:'출석체크 부탁드립니다~! (금요철야)'});
+    if(NOTIFY.att&&g==='fri')out.push({d:d,t:FRI_SPECIAL[d]?FRI_SPECIAL[d].at:'22:30',what:'출석체크 부탁드립니다~! ('+kname(d)+')'});
     if(NOTIFY.att&&g==='sun')out.push({d:d,t:'18:00',what:'출석체크 부탁드립니다~! ('+kname(d)+')'});
     if(NOTIFY.notice)NOTICES.forEach(function(x){if(x.date&&x.remind&&addDays(x.date,-1)===d)out.push({d:d,t:'20:00',what:'내일: '+x.title})});}
   out.sort(function(a,b){return (a.d+a.t)<(b.d+b.t)?-1:1});return out.slice(0,n)}
@@ -1496,7 +1499,7 @@ function weekReport(){
   weekDays().filter(function(d){return kindOf(d)!=='etc'&&(d<=TODAY||hasRec(d))}).forEach(function(d){var s=sumDay(d),k=kindOf(d);
     if(k==='sun'){out.push('','▪ '+sd(d)+' '+kname(d)+' '+s.total+'명','  5부 현장 '+s.site+' · 5부 온라인 '+s.online+' · 대예배 '+s.main,'  셀모임 '+s.cell+'명');
       out.push('  셀별 예배: '+GROUPS.map(function(g){return (g.id==='staff'?'총무단':g.name)+' '+sumDay(d,g.id).total}).join(' · '))}
-    else out.push('','▪ '+sd(d)+' 금요철야 '+s.total+'명','  현장 '+s.site+' · 온라인 '+s.online)});
+    else out.push('','▪ '+sd(d)+' '+kname(d)+' '+s.total+'명','  현장 '+s.site+' · 온라인 '+s.online)});
   if(out.length===1)out.push('','아직 기록된 모임이 없어요.');
   return out.join('\n')}
 function copyWeek(){var t=weekReport();
