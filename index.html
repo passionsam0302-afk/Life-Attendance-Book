@@ -705,9 +705,11 @@ function inYear(k){return k>=Y0&&k<=Y1}
 /* 11-29: 주일 형식으로 드리는 특별한 날 (서버 CFG.SPECIAL과 같게). 칸·통계·알림 모두 주일과 똑같고 이름만 달라요 */
 var SPECIAL={'2026-12-25':'성탄예배'};
 /* 12-27: 금요철야 형식으로 드리는 날 (서버 CFG.FRI_SPECIAL과 같게). 칸·통계는 금요철야와 같고, 금요일이 아니어도 모임 날이 돼요.
-   at = 출석체크 알림 시간(없으면 알림 없음. 12/31 송구영신은 1/1 오후 1시 알림에 같이 나가요) */
-var FRI_SPECIAL={'2026-12-31':{name:'송구영신예배'},'2027-01-01':{name:'신년축복예배',at:'13:00'}};
-function kindOf(k){if(SPECIAL[k])return 'sun';if(FRI_SPECIAL[k])return 'fri';var g=dowIdx(k);return g===0?'sun':g===5?'fri':'etc'}
+   at = 출석체크 알림 시간(없으면 알림 없음) */
+var FRI_SPECIAL={'2026-12-31':{name:'송구영신예배'}};
+/* 2027-01-02 사용자 결정: 금요일·주일이지만 출석을 안 세는 날 (서버 CFG.NO_MEET과 같게). 1/1 신년축복예배는 집계 안 함 */
+var NO_MEET={'2027-01-01':1};
+function kindOf(k){if(NO_MEET[k])return 'etc';if(SPECIAL[k])return 'sun';if(FRI_SPECIAL[k])return 'fri';var g=dowIdx(k);return g===0?'sun':g===5?'fri':'etc'}
 var KIND={sun:'주일예배',fri:'금요철야',etc:'특별 모임'};
 function kname(k){return SPECIAL[k]||(FRI_SPECIAL[k]&&kindOf(k)==='fri'?FRI_SPECIAL[k].name:'')||KIND[kindOf(k)]}
 /* 크리스마스 테마: 폰 시간으로 12월 19~26일(12-11 사용자 요청, 처음엔 25일 하루 → 24~25일 → 19~26일) 켜고, 1분마다 확인해서 날이 바뀌면 끄거나 켜요. 미리보기는 주소 끝에 ?xmas */
@@ -828,7 +830,8 @@ function lastMeetingOnOrBefore(k){var d=k;for(var i=0;i<8;i++){if(kindOf(d)!=='e
 function focusMeeting(){var g=dowIdx(TODAY),h=new Date().getHours(),yd=addDays(TODAY,-1);
   if(h<5&&FRI_SPECIAL[yd])return yd;   /* 송구영신처럼 자정을 넘기는 예배: 새벽 5시 전에는 어제 모임 */
   if(FRI_SPECIAL[TODAY])return TODAY;
-  if(g>=3&&g<=5||(g===6&&h<12)){for(var i=0;i<6;i++){var fd=addDays(weekStart(TODAY),i);if(fd>=TODAY&&FRI_SPECIAL[fd])return fd}return addDays(weekStart(TODAY),5)}
+  if(g>=3&&g<=5||(g===6&&h<12)){for(var i=0;i<6;i++){var fd=addDays(weekStart(TODAY),i);if(fd>=TODAY&&FRI_SPECIAL[fd])return fd}
+    var fr=addDays(weekStart(TODAY),5);return kindOf(fr)==='fri'?fr:lastMeetingOnOrBefore(fr)}   /* 금요일에 모임이 없으면 그 앞 모임 */
   return g===6?addDays(TODAY,1):addDays(TODAY,-g)}
 var S={tab:'home',date:lastMeetingOnOrBefore(TODAY),group:'all',q:'',rg:'all',rq:'',smeasure:'sunTotal'};
 S.month=S.date.slice(0,7);
@@ -857,9 +860,6 @@ function sumDay(d,gid){var o={site:0,online:0,main:0,cell:0,total:0};
 /* ---------- week board ---------- */
 function weekDays(){
   var ws=weekStart(S.date),out=[];
-  /* 12-27 사용자 요청: 송구영신(12/31)·신년축복(1/1)이 있는 주는 그 두 칸만. 그 주 주일(12/27)을 고르면 주일 칸만. 다음 주부터는 원래대로 */
-  var sp=[];for(var j=0;j<7;j++){var x=addDays(ws,j);if(FRI_SPECIAL[x]&&inYear(x))sp.push(x)}
-  if(sp.some(function(x){return dowIdx(x)!==5}))return FRI_SPECIAL[S.date]?sp:[S.date];
   for(var i=0;i<7;i++){var d=addDays(ws,i);if(!inYear(d))continue;var k=kindOf(d);if(k!=='etc'||d===S.date||hasRec(d))out.push(d)}
   return out;
 }
@@ -972,7 +972,6 @@ function renderHome(){
   var nm=nextMeeting(),gap=dayDiff(TODAY,nm),kind=kindOf(nm);
   var head=gap===0?'오늘은 '+kname(nm)+' 날이에요':kname(nm)+'까지 '+gap+'일';
   if(gap===0&&SPECIAL[nm]==='성탄예배')head='메리 크리스마스! 오늘은 성탄예배 날이에요';
-  if(gap===0&&nm.slice(5)==='01-01'&&kname(nm)==='신년축복예배')head='새해 복 많이 받으세요! 오늘은 신년축복예배 날이에요';
   if(gap===0&&nm.slice(5)==='12-31'&&kname(nm)==='송구영신예배')head='한 해 수고 많으셨어요! 오늘은 송구영신예배 날이에요';
   var bs=weekBirthdays(),list=sortedNotices(),SHOWN=4;
   var shown=S.allNotices?list:list.slice(0,SHOWN);
@@ -1467,9 +1466,8 @@ main.addEventListener('click',function(e){
     if(S.date===nd0)return;var mc=nd0.slice(0,7)!==S.date.slice(0,7);S.date=nd0;if(mc)render();else renderCheck();return}   /* 다른 달 모임이면 그 달 명단으로 바꿔서 */
   if(t.hasAttribute('data-week')){
     var ws=addDays(weekStart(S.date),7*Number(t.getAttribute('data-week')));
-    var spw=[0,1,2,3,4,5,6].map(function(i){return addDays(ws,i)}).filter(function(d){return FRI_SPECIAL[d]&&inYear(d)});
-    if(spw.some(function(d){return dowIdx(d)!==5})){var pp=spw.filter(function(d){return d<=TODAY});S.date=pp.length?pp[pp.length-1]:spw[0];render();return}   /* 송구영신·신년축복 주로 넘어가면 그 두 칸 */
-    var cand=[ws,addDays(ws,5)].filter(inYear);var pastC=cand.filter(function(d){return d<=TODAY});
+    var cand=[0,1,2,3,4,5,6].map(function(i){return addDays(ws,i)}).filter(function(d){return inYear(d)&&kindOf(d)!=='etc'});if(!cand.length)cand=[ws];   /* 그 주의 모임 날들 (보통 주일·금요철야) */
+    var pastC=cand.filter(function(d){return d<=TODAY});
     S.date=pastC.length?pastC[pastC.length-1]:cand[0];render();return}
   if(t.hasAttribute('data-opencal')){openCal();return}
   if(t.hasAttribute('data-g')){S.group=t.getAttribute('data-g');render();return}
@@ -1556,8 +1554,8 @@ function liveApply(d){
   LV.mem[d.ym]={members:d.members||[],groups:d.groups||[]};
   if(d.ym===viewYm()||!M.length)liveUse(d.ym);
   Object.keys(A).forEach(function(k){if(k.slice(0,7)===d.ym)delete A[k]});
-  Object.keys(d.att||{}).forEach(function(dt){Object.keys(d.att[dt]).forEach(function(n){A[dt]=A[dt]||{};A[dt][n]=d.att[dt][n]})});
-  LV.q.forEach(function(op){if(op.a==='mark'&&op.date.slice(0,7)===d.ym){var p={};if('svc' in op)p.svc=op.svc;if('cell' in op)p.cell=op.cell;put(op.date,op.name,p,true)}});
+  Object.keys(d.att||{}).forEach(function(dt){if(NO_MEET[dt])return;Object.keys(d.att[dt]).forEach(function(n){A[dt]=A[dt]||{};A[dt][n]=d.att[dt][n]})});
+  LV.q.forEach(function(op){if(op.a==='mark'&&op.date.slice(0,7)===d.ym&&!NO_MEET[op.date]){var p={};if('svc' in op)p.svc=op.svc;if('cell' in op)p.cell=op.cell;put(op.date,op.name,p,true)}});
   NOTICES=d.notices||[];
   if(d.insta)INSTA={post:d.insta.post||'',account:d.insta.account||''};
   LV.loaded[d.ym]=Date.now();
